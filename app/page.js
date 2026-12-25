@@ -1,6 +1,7 @@
 import Link from "next/link";
 import HeroBloom from "./hero-bloom";
 import { Bloom } from "@/components/bloom";
+import { OneTap } from "@/components/one-tap";
 import { PublicFooter, PublicHeader } from "@/components/public-shell";
 import Languages from "@/components/languages";
 import { Bin, Clock, Down, Mic, Pen, Person, Play, Shield, Spark, Text } from "@/components/icons";
@@ -22,6 +23,7 @@ export default function Home() {
     <>
       <div className="hero">
         <PublicHeader dark />
+        <OneTap />
         <main className="hero-body">
           <div className="hero-words">
             <h1>Record once. Narrate everything.</h1>

@@ -1,6 +1,5 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { db, failVoiceover, loadAccount, saveVoiceover, startVoiceover, voiceSample } from "@/lib/cloud";
 import { allowed, loadModels } from "@/lib/engines";
 import { encode, join, printOf, toMp3 } from "@/lib/audio";
@@ -12,7 +11,6 @@ export const useStudio = () => useContext(Studio);
 const keep = { get: (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 
 export function StudioProvider({ children }) {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
@@ -38,13 +36,13 @@ export function StudioProvider({ children }) {
   }, []);
   useEffect(() => {
     db.auth.getSession().then(({ data: d }) => {
-      if (!d.session) return router.replace("/sign-in");
+      if (!d.session) return window.location.replace("/sign-in");
       setEmail(d.session.user.email);
       refresh();
     });
-    const { data: sub } = db.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT") router.replace("/sign-in"); });
+    const { data: sub } = db.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT") window.location.replace("/sign-in"); });
     return () => sub.subscription.unsubscribe();
-  }, [refresh, router]);
+  }, [refresh]);
 
   // Opens a sound in the player. `load` returns the audio the first time it is needed.
   const play = useCallback((t) => setTrack((now) => (now?.id === t.id ? { ...now, ping: Date.now() } : { ...t, ping: Date.now() })), []);

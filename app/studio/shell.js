@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Brand } from "@/components/brand";
+import { InstallBar } from "@/components/install";
 import { Pen, Person, Shelf, Sound, Tick } from "@/components/icons";
 import { useStudio } from "./context";
 import Deck from "./deck";
@@ -10,7 +11,7 @@ const TABS = [["/studio", "Create", Pen], ["/studio/voices", "Voices", Sound], [
 const short = (n) => (n >= 1000 ? `${Math.floor(n / 100) / 10}k` : String(n));
 export default function Shell({ children }) {
   const at = usePathname();
-  const { ready, error, refresh, usage, plan, track, toast, step } = useStudio();
+  const { ready, error, refresh, usage, plan, voices, track, toast, step } = useStudio();
   const left = ready ? Math.max(0, plan.chars_per_month - usage.chars_used) : 0, part = ready ? left / plan.chars_per_month : 1;
   return (
     <div className={`app${track ? " has-deck" : ""}`}>
@@ -22,7 +23,7 @@ export default function Shell({ children }) {
           <span><b>{ready ? short(left) : "…"}</b> <small>characters left</small></span>
         </Link>
       </header>
-      <main>{ready ? children : error ? <div className="blank"><p>{error}</p><button className="btn small" onClick={refresh}>Try again</button></div> : <Bones />}</main>
+      <main>{ready && voices.length > 0 && at !== "/studio/account" && <InstallBar />}{ready ? children : error ? <div className="blank"><p>{error}</p><button className="btn small" onClick={refresh}>Try again</button></div> : <Bones />}</main>
       <Deck />
       <div className="toast" role="status">{toast && <span key={toast.at}><Tick />{toast.text}</span>}</div>
     </div>

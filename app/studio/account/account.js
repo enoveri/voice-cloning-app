@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useStudio } from "../context";
 import { closeAccount, db } from "@/lib/cloud";
 import { Bin, Clock, Exit, Shield, Sound, Text } from "@/components/icons";
@@ -13,9 +12,8 @@ const Dial = ({ Icon, label, used, max }) => (
 );
 export default function Account({ showPlans }) {
   const { email, plan, planUntil, usage } = useStudio();
-  const router = useRouter();
   const [msg, setMsg] = useState(""), [busy, setBusy] = useState(false), [typed, setTyped] = useState(""), [closing, setClosing] = useState(false);
-  async function close() { setBusy(true); setMsg(""); try { await closeAccount(); router.replace("/"); } catch (e) { setMsg(e.message); setBusy(false); } }
+  async function close() { setBusy(true); setMsg(""); try { await closeAccount(); window.location.replace("/"); } catch (e) { setMsg(e.message); setBusy(false); } }
   return (
     <div className="pane account">
       <header className="pane-head"><div><h1>Account</h1><p>{email}</p></div><span className="badge">{plan.name} plan</span></header>

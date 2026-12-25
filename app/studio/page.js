@@ -122,6 +122,7 @@ function Welcome() {
       <h1>Make a voice that sounds like you</h1>
       <ol><li><Mic /><span><b>Read for 30 seconds</b>The words are on screen.</span></li><li><Shield /><span><b>Agree out loud</b>Your consent is part of the recording.</span></li><li><Spark /><span><b>Type anything</b>Get it back in your voice.</span></li></ol>
       <Link href="/studio/voices?add=1" className="btn go"><Mic />Record my voice</Link>
+      <p className="agree">By using Vetella Voice you agree to the <a href="/terms">terms</a> and <a href="/privacy">privacy notice</a>, and confirm you are 18 or older.</p>
     </div>
   );
 }

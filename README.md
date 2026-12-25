@@ -28,6 +28,9 @@ The code is in `supabase/functions/speak`. It keeps `split.js` identical to `lib
 
 Run the provider tests with `deno test --no-check --allow-env --allow-read tests/`.
 
+## Google sign-in and One Tap
+`components/one-tap.js` shows Google's One Tap on the home and sign-in pages. It gets the public client ID from the edge function `google-id`, so there is nothing to configure beyond Google in Supabase. The studio pages are cross-origin isolated (`next.config.mjs`) and the public ones are not, because One Tap can't open on isolated pages. Move between them with full page loads, not `router`.
+
 ## Payments
 MTN MoMo and Airtel Money go through ioTec Pay, in the Supabase edge function `pay` (`supabase/functions/pay`). It needs three secrets, set in Supabase under Edge Functions > Secrets: `IOTEC_CLIENT_ID`, `IOTEC_CLIENT_SECRET`, `IOTEC_WALLET_ID`. A plan is only granted after ioTec itself confirms the amount, wallet and reference. Each payment buys 30 days and does not renew by itself.
 

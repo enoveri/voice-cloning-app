@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Brand } from "@/components/brand";
 import { Bloom } from "@/components/bloom";
+import { OneTap } from "@/components/one-tap";
 import { db } from "@/lib/cloud";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/config";
 
@@ -22,7 +22,6 @@ function explain(e) {
 }
 
 export default function SignIn({ start }) {
-  const router = useRouter();
   const [mode, setMode] = useState(start);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -42,10 +41,10 @@ export default function SignIn({ start }) {
     const recovering = /type=recovery/.test(window.location.hash);
     if (/error_code=/.test(window.location.hash)) setMsg({ bad: true, text: "That link has expired or was already used. Ask for a new one." });
     if (recovering) setMode("fresh");
-    db.auth.getSession().then(({ data }) => { if (data.session && !recovering) router.replace("/studio"); });
+    db.auth.getSession().then(({ data }) => { if (data.session && !recovering) window.location.replace("/studio"); });
     const { data } = db.auth.onAuthStateChange((event) => { if (event === "PASSWORD_RECOVERY") setMode("fresh"); });
     return () => data.subscription.unsubscribe();
-  }, [router]);
+  }, []);
 
   const go = (m) => { setMode(m); setMsg(null); setPassword(""); };
   async function submit(e) {
@@ -55,11 +54,11 @@ export default function SignIn({ start }) {
       if (mode === "in") {
         const { error } = await db.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        router.replace("/studio");
+        window.location.replace("/studio");
       } else if (mode === "up") {
         const { data, error } = await db.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/studio` } });
         if (error) throw error;
-        if (data.session) router.replace("/studio");
+        if (data.session) window.location.replace("/studio");
         else setMsg({ text: `We sent a link to ${email}. Open it to finish creating your account. If you already have an account, sign in instead.` });
       } else if (mode === "reset") {
         const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/sign-in` });
@@ -68,13 +67,14 @@ export default function SignIn({ start }) {
       } else {
         const { error } = await db.auth.updateUser({ password });
         if (error) throw error;
-        router.replace("/studio");
+        window.location.replace("/studio");
       }
     } catch (err) { setMsg({ bad: true, text: explain(err) }); } finally { setBusy(false); }
   }
   const [title, action] = TEXT[mode];
   return (
     <div className="door">
+      {google && mode !== "fresh" && <OneTap onProblem={() => setMsg({ bad: true, text: "Google sign-in didn't go through. Use the button below instead." })} />}
       <aside aria-hidden="true"><Bloom /></aside>
       <main>
         <Brand />
