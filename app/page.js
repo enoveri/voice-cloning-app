@@ -3,11 +3,15 @@ import { useEffect, useRef, useState } from "react";
 import { CONSENT_TEXT, CONSENT_VERSION, LANGUAGES, MAX_FILE_BYTES, MAX_TEXT } from "@/lib/consent";
 import { deleteVoice, listVoices, saveVoice } from "@/lib/voices";
 import { generate } from "@/lib/tts";
+import { toWav } from "@/lib/audio";
+import Recorder from "./recorder";
 
 export default function Home() {
   const [name, setName] = useState("");
   const [consent, setConsent] = useState(false);
   const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState("");
+  const [adding, setAdding] = useState(false);
   const [addMsg, setAddMsg] = useState(null);
   const [voices, setVoices] = useState([]);
   const [voiceId, setVoiceId] = useState("");
@@ -25,12 +29,21 @@ export default function Home() {
       .catch(() => setAddMsg({ bad: true, text: "This browser is blocking storage, so voices can't be saved. Try a normal (not private) window." }));
   }, []);
 
+  useEffect(() => {
+    if (!file) return setPreview("");
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
   async function add(e) {
     e.preventDefault();
     if (!ready || !file) return;
     if (file.size > MAX_FILE_BYTES) return setAddMsg({ bad: true, text: "The file must be 10 MB or smaller." });
+    setAdding(true);
     try {
-      const v = { id: crypto.randomUUID(), name: name.trim(), agreedAt: new Date().toISOString(), consentVersion: CONSENT_VERSION, consentText: CONSENT_TEXT, sample: file };
+      const sample = await toWav(file).then((w) => w.file, () => file);
+      const v = { id: crypto.randomUUID(), name: name.trim(), agreedAt: new Date().toISOString(), consentVersion: CONSENT_VERSION, consentText: CONSENT_TEXT, sample };
       await saveVoice(v);
       setVoices((now) => [v, ...now]);
       setVoiceId(v.id);
@@ -38,7 +51,7 @@ export default function Home() {
       setAddMsg({ text: `${v.name}'s voice is ready. Try it below.` });
       setName(""); setConsent(false); setFile(null);
       fileInput.current.value = "";
-    } catch { setAddMsg({ bad: true, text: "The voice could not be saved in this browser." }); }
+    } catch { setAddMsg({ bad: true, text: "The voice could not be saved in this browser." }); } finally { setAdding(false); }
   }
 
   async function remove() {
@@ -68,10 +81,13 @@ export default function Home() {
           <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} required />
           <span>{CONSENT_TEXT}</span>
         </label>
-        <label htmlFor="file">Voice sample</label>
+        <p className="label">Voice sample</p>
+        <Recorder disabled={!ready} onStart={() => { setFile(null); setAddMsg(null); fileInput.current.value = ""; }} onReady={setFile} />
+        <label htmlFor="file" className="or">Or upload a file</label>
         <input id="file" ref={fileInput} type="file" accept="audio/*" disabled={!ready} onChange={(e) => setFile(e.target.files[0] || null)} aria-describedby="hint" />
-        <p id="hint" className="hint">{ready ? "10 to 30 seconds of one person speaking clearly in a quiet room, up to 10 MB." : "Enter the name and tick the box to choose a file."}</p>
-        <button disabled={!ready || !file}>Clone voice</button>
+        <p id="hint" className="hint">{ready ? "10 to 30 seconds of one person speaking clearly in a quiet room. Files up to 10 MB." : "Enter the name and tick the box to record or choose a file."}</p>
+        {preview && <audio controls src={preview} aria-label="Listen to the sample" />}
+        <button disabled={!ready || !file || adding}>{adding ? "Saving…" : "Clone voice"}</button>
         <p role="status" className={addMsg?.bad ? "bad" : "good"}>{addMsg?.text}</p>
       </form>
 

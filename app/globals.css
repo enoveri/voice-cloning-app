@@ -20,3 +20,5 @@ button:disabled { background:#dde4e1; color:#56645f; }
 .good { color:var(--go); } .bad { color:#a92a1c; }
 audio { width:100%; margin:16px 0 8px; } a { color:var(--go); }
 .link { display:inline; width:auto; min-height:0; margin:0; padding:0; background:none; color:var(--go); font-size:inherit; text-decoration:underline; } .link:disabled { background:none; }
+.label { margin:16px 0 6px; font-weight:600; } label.or { font-weight:400; }
+.rec { margin-top:0; background:#fff; color:var(--go); border:2px solid var(--go); } .rec.on { background:#a92a1c; border-color:#a92a1c; color:#fff; }

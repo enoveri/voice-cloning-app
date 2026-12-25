@@ -1,6 +1,6 @@
 # Voice Cloning App
 
-Internal Vetella test tool: enter the speaker's name, tick consent, choose a sample, then type text and hear it in that voice.
+Internal Vetella test tool: enter the speaker's name, tick consent, record or upload a sample, then type text and hear it in that voice.
 
 Run it with `npm install && npm run dev`. No keys or paid accounts are needed.
 
