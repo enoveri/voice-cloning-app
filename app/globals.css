@@ -34,7 +34,7 @@ meter{width:100%;height:8px;appearance:none;border:0;border-radius:4px;backgroun
 .bloom-core{position:absolute;inset:0;display:grid;place-items:center} .bloom-core>*{width:27%;aspect-ratio:1;min-width:0;min-height:0;padding:0;border-radius:50%} .hero-bloom .bloom-core button{font-size:clamp(.85rem,3.4vw,1.1rem)} .hero-bloom .icon{width:2em;height:2em}
 .bloom-core button{display:grid;place-content:center;justify-items:center;gap:4px;border:0;background:#fff;color:var(--deep);font-weight:600;line-height:1.1;transition:transform .15s} .bloom-core button:hover{transform:scale(1.05)}
 
-.brand{display:inline-flex;align-items:center;gap:10px;color:inherit;font:600 1.3rem var(--head);letter-spacing:-.02em;text-decoration:none;white-space:nowrap} .brand svg{width:36px;height:36px;fill:currentColor}
+.brand{display:inline-flex;align-items:center;gap:10px;color:inherit;font:600 1.3rem var(--head);letter-spacing:-.02em;text-decoration:none;white-space:nowrap} .brand svg{width:36px;height:36px} .brand rect{fill:var(--tile,#2447cc)} .brand path{fill:none;stroke:var(--wave,#c9f569);stroke-width:2.7;stroke-linecap:round}
 .top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px var(--pad);color:var(--deep)} .top nav{display:none;gap:32px} .top a{text-decoration:none} .top nav a,.top .quiet{color:inherit;font-weight:500} .top .btn{color:#fff} .top .btn.lime{color:var(--navy)}
 .top-actions{display:flex;align-items:center;gap:18px} .on-blue{color:#fff}
 

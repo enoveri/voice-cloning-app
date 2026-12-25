@@ -1,10 +1,9 @@
 import Link from "next/link";
-// The Vetella mark, redrawn from the logo so it stays sharp and can take any colour.
-const P = [[-88, 37], [-32, 33], [30, 34], [112, 34], [178, 36], [222, 34]];
+// The sound wave from the app, on the same tile as the app icon (app/icon.svg).
 export function Brand({ href = "/" }) {
   return (
     <Link href={href} className="brand">
-      <svg viewBox="-42 -42 84 84" aria-hidden="true"><circle r="7.500" />{P.map(([a, r]) => <path key={a} transform={`rotate(${a})`} d={`M13 -1.700L${r} -6.500A6.500 6.500 0 0 1 ${r} 6.500L13 1.700A1.700 1.700 0 0 1 13 -1.700Z`} />)}</svg>
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" /><path transform="translate(5.6 5.6) scale(1.2)" d="M3 10v4M7.5 6v12M12 3v18M16.5 7v10M21 10v4" /></svg>
       <span>Vetella Voice</span>
     </Link>
   );
