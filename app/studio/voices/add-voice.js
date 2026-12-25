@@ -7,10 +7,11 @@ import { encode, printOf, readRecording } from "@/lib/audio";
 import { addVoice } from "@/lib/cloud";
 import { CONSENT_VERSION, readingScript, WHO } from "@/lib/consent";
 import { MAX_SECONDS, MIN_SECONDS, PETALS } from "@/lib/config";
-import { engine } from "@/lib/engines";
+import { useStudio } from "../context";
 
 const EMPTY = Array(PETALS).fill(0);
 export default function AddVoice({ onClose, onDone }) {
+  const { engine } = useStudio();
   const [who, setWho] = useState("self");
   const [name, setName] = useState("");
   const [agreed, setAgreed] = useState(false);

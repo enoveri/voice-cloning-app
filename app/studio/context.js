@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { db, loadAccount } from "@/lib/cloud";
+import { loadEngine } from "@/lib/engines";
 
 const Studio = createContext(null);
 export const useStudio = () => useContext(Studio);
@@ -13,7 +14,10 @@ export function StudioProvider({ children }) {
   const [voiceId, setVoiceId] = useState("");
 
   const refresh = useCallback(async () => {
-    try { setData(await loadAccount()); setError(""); } catch (e) { setError(e.message); }
+    try {
+      const [account, engine] = await Promise.all([loadAccount(), loadEngine()]);
+      setData({ ...account, engine }); setError("");
+    } catch (e) { setError(e.message); }
   }, []);
   useEffect(() => {
     db.auth.getSession().then(({ data: d }) => {

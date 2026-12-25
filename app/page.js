@@ -2,7 +2,7 @@ import Link from "next/link";
 import HeroBloom from "./hero-bloom";
 import { Bloom } from "@/components/bloom";
 import { PublicFooter, PublicHeader } from "@/components/public-shell";
-import { LANGUAGES } from "@/lib/config";
+import Languages from "@/components/languages";
 import { Down, Play } from "@/components/icons";
 
 const WAVE = Array.from({ length: 72 }, (_, i) => 12 + 74 * Math.abs(Math.sin(i * 0.42) * Math.sin(i * 0.11 + 0.6)) + 10 * Math.abs(Math.sin(i * 2.3)));
@@ -51,8 +51,7 @@ export default function Home() {
       </section>
 
       <section className="langs">
-        <h2>One voice, {LANGUAGES.length} languages</h2>
-        <p className="lang-list">{LANGUAGES.map(([id, n]) => <span key={id}>{n}</span>)}</p>
+        <Languages />
         <p>Record in the language you speak, then narrate in another.</p>
       </section>
 

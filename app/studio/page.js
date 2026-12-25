@@ -8,13 +8,12 @@ import Player from "@/components/player";
 import { encode, join, printOf, toMp3 } from "@/lib/audio";
 import { failVoiceover, saveVoiceover, startVoiceover, voiceSample } from "@/lib/cloud";
 import { LANGUAGES } from "@/lib/config";
-import { engine } from "@/lib/engines";
 import { fileName, saveFile } from "@/lib/save";
 import { split } from "@/lib/split";
 
 const DRAFT = "vetella-voice-draft";
 export default function Create() {
-  const { voices, voice, setVoiceId, plan, usage, refresh } = useStudio();
+  const { voices, voice, setVoiceId, plan, usage, refresh, engine } = useStudio();
   const [script, setScript] = useState("");
   const [language, setLanguage] = useState("en");
   const [step, setStep] = useState(null);
@@ -41,15 +40,15 @@ export default function Create() {
         setStep({ text: "Starting…", at: 0 });
         const parts = split(script, engine.maxChars);
         const row = await startVoiceover(voice.id, script, language);
-        j = { row, parts, clips: [], voice, seed: 1 + Math.floor(Math.random() * 1e6) };
+        j = { row, engine, parts, clips: [], voice, seed: 1 + Math.floor(Math.random() * 1e6) };
         setJob(j);
       }
       const { row, parts, clips } = j;
       setStep({ text: "Loading the voice…", at: 0 });
-      const sample = await voiceSample(j.voice);
+      const sample = j.engine.server ? null : await voiceSample(j.voice);
       while (clips.length < parts.length) {
         setStep({ text: parts.length > 1 ? `Speaking part ${clips.length + 1} of ${parts.length}…` : "Speaking your script…", at: clips.length / parts.length });
-        clips.push(await engine.generate({ text: parts[clips.length].text, sample, language: row.language, seed: j.seed }));
+        clips.push(await j.engine.generate({ row, index: clips.length, text: parts[clips.length].text, sample, language: row.language, seed: j.seed }));
       }
       setStep({ text: "Finishing the audio…", at: 0.95 });
       const { samples, rate, seconds } = await join(clips, parts.map((p) => p.pause));
@@ -79,7 +78,7 @@ export default function Create() {
         </div>
       </fieldset>
       <div className="sheet">
-        <div className="sheet-top"><label htmlFor="script">Script</label><span><label htmlFor="language">Language</label><select id="language" value={language} disabled={busy || !!job} onChange={(e) => setLanguage(e.target.value)}>{LANGUAGES.map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select></span></div>
+        <div className="sheet-top"><label htmlFor="script">Script</label><span><label htmlFor="language">Language</label><select id="language" value={language} disabled={busy || !!job} onChange={(e) => setLanguage(e.target.value)}>{LANGUAGES.filter(([id]) => engine.languages.includes(id)).map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select></span></div>
         <textarea id="script" value={script} readOnly={busy || !!job} onChange={(e) => write(e.target.value)} placeholder={`Write what ${voice.name} should say. Start a new line for a longer pause.`} aria-describedby="count" />
         <p id="count" className={over ? "bad" : ""}>{over || `${n.toLocaleString()} of ${plan.chars_per_script.toLocaleString()} characters${n ? `, about ${Math.max(1, Math.round(n / 14))} seconds` : ""}`}</p>
       </div>
