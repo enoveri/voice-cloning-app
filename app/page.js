@@ -1,0 +1,100 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { CONSENT_TEXT, CONSENT_VERSION, LANGUAGES, MAX_FILE_BYTES, MAX_TEXT } from "@/lib/consent";
+import { deleteVoice, listVoices, saveVoice } from "@/lib/voices";
+import { generate } from "@/lib/tts";
+
+export default function Home() {
+  const [name, setName] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [file, setFile] = useState(null);
+  const [addMsg, setAddMsg] = useState(null);
+  const [voices, setVoices] = useState([]);
+  const [voiceId, setVoiceId] = useState("");
+  const [language, setLanguage] = useState("en");
+  const [text, setText] = useState("");
+  const [speaking, setSpeaking] = useState(false);
+  const [speakMsg, setSpeakMsg] = useState("");
+  const [audio, setAudio] = useState("");
+  const fileInput = useRef(null);
+  const ready = name.trim() && consent;
+  const voice = voices.find((v) => v.id === voiceId);
+
+  useEffect(() => {
+    listVoices().then((found) => { setVoices(found); setVoiceId(found[0]?.id || ""); })
+      .catch(() => setAddMsg({ bad: true, text: "This browser is blocking storage, so voices can't be saved. Try a normal (not private) window." }));
+  }, []);
+
+  async function add(e) {
+    e.preventDefault();
+    if (!ready || !file) return;
+    if (file.size > MAX_FILE_BYTES) return setAddMsg({ bad: true, text: "The file must be 10 MB or smaller." });
+    try {
+      const v = { id: crypto.randomUUID(), name: name.trim(), agreedAt: new Date().toISOString(), consentVersion: CONSENT_VERSION, consentText: CONSENT_TEXT, sample: file };
+      await saveVoice(v);
+      setVoices((now) => [v, ...now]);
+      setVoiceId(v.id);
+      setAudio("");
+      setAddMsg({ text: `${v.name}'s voice is ready. Try it below.` });
+      setName(""); setConsent(false); setFile(null);
+      fileInput.current.value = "";
+    } catch { setAddMsg({ bad: true, text: "The voice could not be saved in this browser." }); }
+  }
+
+  async function remove() {
+    try {
+      await deleteVoice(voice.id);
+      const left = voices.filter((v) => v.id !== voice.id);
+      setVoices(left); setVoiceId(left[0]?.id || ""); setAudio("");
+    } catch { setSpeakMsg("The voice could not be deleted."); }
+  }
+
+  async function speak(e) {
+    e.preventDefault();
+    setSpeaking(true); setSpeakMsg(""); setAudio("");
+    try { setAudio(await generate({ text: text.trim(), sample: voice.sample, language })); }
+    catch (err) { setSpeakMsg(err.message); } finally { setSpeaking(false); }
+  }
+
+  return (
+    <main>
+      <header><p>Vetella</p><h1>Voice cloning</h1></header>
+
+      <form onSubmit={add}>
+        <h2>Clone a voice</h2>
+        <label htmlFor="name">Speaker&apos;s name</label>
+        <input id="name" value={name} maxLength={80} autoComplete="off" onChange={(e) => setName(e.target.value)} required />
+        <label className="consent">
+          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} required />
+          <span>{CONSENT_TEXT}</span>
+        </label>
+        <label htmlFor="file">Voice sample</label>
+        <input id="file" ref={fileInput} type="file" accept="audio/*" disabled={!ready} onChange={(e) => setFile(e.target.files[0] || null)} aria-describedby="hint" />
+        <p id="hint" className="hint">{ready ? "10 to 30 seconds of one person speaking clearly in a quiet room, up to 10 MB." : "Enter the name and tick the box to choose a file."}</p>
+        <button disabled={!ready || !file}>Clone voice</button>
+        <p role="status" className={addMsg?.bad ? "bad" : "good"}>{addMsg?.text}</p>
+      </form>
+
+      <form onSubmit={speak}>
+        <h2>Make it speak</h2>
+        <label htmlFor="voice">Voice</label>
+        <select id="voice" value={voiceId} disabled={!voices.length || speaking} onChange={(e) => { setVoiceId(e.target.value); setAudio(""); }}>
+          {!voices.length && <option value="">No voices yet</option>}
+          {voices.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+        </select>
+        {voice && <p className="hint">Consent given {new Date(voice.agreedAt).toLocaleString()}. <button type="button" className="link" disabled={speaking} onClick={remove}>Delete this voice</button></p>}
+        <label htmlFor="language">Language</label>
+        <select id="language" value={language} onChange={(e) => setLanguage(e.target.value)}>
+          {LANGUAGES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+        </select>
+        <label htmlFor="text">Text</label>
+        <textarea id="text" rows={5} value={text} maxLength={MAX_TEXT} onChange={(e) => setText(e.target.value)} />
+        <p className="hint">{text.length} / {MAX_TEXT}</p>
+        <button disabled={!voice || !text.trim() || speaking}>{speaking ? "Generating, this can take a minute…" : "Generate speech"}</button>
+        <p role="status" className="bad">{speakMsg}</p>
+        {audio && <><audio controls autoPlay src={audio} /><a href={audio} target="_blank" rel="noreferrer">Open the audio file</a></>}
+      </form>
+      <p className="hint">Voices are kept only in this browser on this device.</p>
+    </main>
+  );
+}
