@@ -10,6 +10,8 @@ export default function Privacy() {
     <ul><li>Your email address and password (stored in scrambled form), so you can sign in. If you use Google, we get your name, email address and profile picture from Google instead of a password.</li><li>Our home and sign-in pages load Google&apos;s sign-in tool, so Google can see that your browser opened them.</li><li>Voice recordings you add, and the title and speaker name you give each one. A recording that hasn&apos;t finished saving stays on your own device for up to a week, so you can try again.</li><li>A consent record for each voice: whose voice it is, how and when they agreed, and the words they saw.</li><li>Your scripts, voiceovers and how much of your plan you have used.</li></ul>
     <h2>Why</h2>
     <p>To create the voices and voiceovers you ask for, to apply plan limits, and to show that a speaker agreed. We don&apos;t sell your recordings or use them to train our own models.</p>
+    <h2>What our team can see</h2>
+    <p>Admins can see your email address, plan, payments, how much you have used, and the title, speaker and consent details of each voice. The admin panel doesn&apos;t show your scripts or play your recordings and voiceovers. Changes made there are recorded.</p>
     <h2>Who else handles it</h2>
     <ul><li>Supabase stores accounts, recordings and voiceovers, in Germany.</li><li>Vercel hosts this website.</li><li>ioTec handles mobile money payments. We send them your phone number and the amount. We keep only the last three digits, the amount and the result, and we never see your PIN.</li><li><SpeechProvider /></li></ul>
     <h2>How long</h2>

@@ -36,3 +36,7 @@ MTN MoMo and Airtel Money go through ioTec Pay, in the Supabase edge function `p
 
 ## Before a public launch
 Add a speech provider key, email sending through your own domain, the ioTec secrets and prices, and get the privacy notice and terms checked by a lawyer.
+
+## Admin panel
+
+`/studio/admin` shows accounts, payments, plans and a history of admin changes. Admins are listed in `private.admins`, which the API can't reach, and every `admin_*` function checks that list itself. It never returns scripts or audio. To add an admin, see the note at the top of `supabase/migrations/20261225183000_admin.sql`.
