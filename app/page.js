@@ -4,6 +4,7 @@ import { Bloom } from "@/components/bloom";
 import { OneTap } from "@/components/one-tap";
 import { PublicFooter, PublicHeader } from "@/components/public-shell";
 import Languages from "@/components/languages";
+import { SUPABASE_URL } from "@/lib/config";
 import { Bin, Clock, Down, Mic, Pen, Person, Play, Shield, Spark, Text } from "@/components/icons";
 
 const WAVE = Array.from({ length: 72 }, (_, i) => 12 + 74 * Math.abs(Math.sin(i * 0.42) * Math.sin(i * 0.11 + 0.6)) + 10 * Math.abs(Math.sin(i * 2.3)));
@@ -18,9 +19,14 @@ const FAQ = [
   ["What happens when I delete a voice?", "The recording is erased and nobody can generate with it again. We keep a short record that consent was given and when."],
 ];
 
+// Opening the installed app, an old home screen shortcut or the bare address while signed in goes straight to the studio.
+// Links from our own pages still reach this page.
+const OPEN_STUDIO = `try{var o=location.origin;if(!location.hash&&document.referrer.indexOf(o)!==0&&(matchMedia("(display-mode: standalone)").matches||navigator.standalone||localStorage.getItem("sb-${new URL(SUPABASE_URL).hostname.split(".")[0]}-auth-token")))location.replace("/studio")}catch(e){}`;
+
 export default function Home() {
   return (
     <>
+      <script dangerouslySetInnerHTML={{ __html: OPEN_STUDIO }} />
       <div className="hero">
         <PublicHeader dark />
         <OneTap />
