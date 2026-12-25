@@ -41,7 +41,7 @@ meter{width:100%;height:8px;appearance:none;border:0;border-radius:4px;backgroun
 .hero{background:var(--royal);color:#fff;overflow:hidden;min-height:100svh;display:flex;flex-direction:column}
 .hero-body{flex:1;display:grid;align-content:space-between;gap:12px;padding:28px 0 0}
 .hero-words{padding:0 var(--pad)} .hero h1{font-size:clamp(3.35rem,16.5vw,8.6rem);line-height:.92;letter-spacing:-.04em}
-.hero-words p{max-width:31ch;margin:22px 0 28px;font-size:clamp(1.15rem,1.6vw,1.45rem);line-height:1.45;color:#e3ebff}
+.hero-words p{max-width:34ch;margin:clamp(12px,2.6svh,22px) 0 clamp(16px,3.2svh,28px);font-size:clamp(1.15rem,1.6vw,1.45rem);line-height:1.45;color:#e3ebff}
 .hero-bloom{position:relative;width:128vw;margin:0 -14vw -34vw} .hero-bloom .bloom{color:var(--lime);animation:open 1s cubic-bezier(.2,.8,.2,1)} .hero-bloom>p{position:absolute;left:14vw;right:14vw;top:4%;margin-inline:auto;width:max-content;max-width:78vw;padding:8px 16px;border-radius:12px;background:var(--navy);text-align:center;font-size:.95rem}
 @keyframes open{from{transform:scale(.5) rotate(-25deg);opacity:0}}
 
@@ -96,7 +96,7 @@ table{width:100%;border-collapse:collapse;text-align:left} th,td{padding:18px cl
 @media (max-width:420px){.top .btn.small{padding:0 14px}.top-actions{gap:12px}.brand{font-size:1.1rem;gap:7px}.brand svg{width:30px;height:30px}}
 @media (min-width:900px){
   .top nav{display:flex}
-  .hero-body{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-content:stretch;align-items:center;padding:0} .hero-words{position:relative;z-index:1;padding-right:0} .hero h1{font-size:clamp(4.500rem,8.300vw,9rem)}
+  .hero-body{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-content:stretch;align-items:center;padding:0} .hero-words{position:relative;z-index:1;padding-right:0} .hero h1{font-size:clamp(3.500rem,min(8.300vw,15.500svh),9rem)}
   .hero-bloom{width:min(62vw,118svh);margin:-6vh -14vw -16vh -2vw;justify-self:start} .hero-bloom>p{left:0;right:0;top:12%;max-width:none}
   .how li{display:grid;grid-template-columns:1fr 1.5fr;align-items:center} .how li+li{margin-top:0} .how li>div:first-child{padding-bottom:0;padding-right:48px} .demo{min-height:400px;padding:48px clamp(40px,6vw,110px)} .how .demo-read{grid-template-columns:190px 1fr;gap:44px} .demo-get .wave{height:170px;gap:4px}
   .consent{grid-template-columns:1fr 1.1fr;gap:80px;padding-block:128px} .langs{padding-block:140px} .plans{padding-block:128px} .plans-end{grid-template-columns:auto 1fr;align-items:center} .faq{grid-template-columns:1fr 1.5fr;padding-block:128px} .foot{grid-template-columns:1fr auto;align-items:end}
