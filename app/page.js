@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { CONSENT_TEXT, CONSENT_VERSION, LANGUAGES, MAX_FILE_BYTES, MAX_TEXT } from "@/lib/consent";
 import { deleteVoice, listVoices, saveVoice } from "@/lib/voices";
 import { generate } from "@/lib/tts";
-import { toWav } from "@/lib/audio";
+import { join, toWav } from "@/lib/audio";
+import { split } from "@/lib/split";
 import Recorder from "./recorder";
 
 export default function Home() {
@@ -18,6 +19,8 @@ export default function Home() {
   const [language, setLanguage] = useState("en");
   const [text, setText] = useState("");
   const [speaking, setSpeaking] = useState(false);
+  const [step, setStep] = useState("");
+  const done = useRef({ key: "", clips: [], seed: 0 });
   const [speakMsg, setSpeakMsg] = useState("");
   const [audio, setAudio] = useState("");
   const fileInput = useRef(null);
@@ -35,6 +38,8 @@ export default function Home() {
     setPreview(url);
     return () => URL.revokeObjectURL(url);
   }, [file]);
+
+  useEffect(() => () => { if (audio) URL.revokeObjectURL(audio); }, [audio]);
 
   async function add(e) {
     e.preventDefault();
@@ -65,8 +70,22 @@ export default function Home() {
   async function speak(e) {
     e.preventDefault();
     setSpeaking(true); setSpeakMsg(""); setAudio("");
-    try { setAudio(await generate({ text: text.trim(), sample: voice.sample, language })); }
-    catch (err) { setSpeakMsg(err.message); } finally { setSpeaking(false); }
+    const parts = split(text);
+    // Finished parts are kept if one fails, so trying again carries on from there.
+    const key = JSON.stringify([voice.id, language, parts]);
+    if (done.current.key !== key) done.current = { key, clips: [], seed: 1 + Math.floor(Math.random() * 1e6) };
+    const { clips, seed } = done.current;
+    try {
+      while (clips.length < parts.length) {
+        setStep(parts.length > 1 ? `Generating part ${clips.length + 1} of ${parts.length}…` : "Generating, this can take a minute…");
+        clips.push(await generate({ text: parts[clips.length].text, sample: voice.sample, language, seed }));
+      }
+      setStep("Joining the audio…");
+      setAudio(URL.createObjectURL(await join(clips, parts.map((p) => p.pause))));
+      done.current = { key: "", clips: [], seed: 0 };
+    } catch (err) {
+      setSpeakMsg(clips.length ? `${err.message.replace(/[^.!?]$/, "$&.")} ${clips.length} of ${parts.length} parts are done. Press Generate again to carry on.` : err.message);
+    } finally { setSpeaking(false); }
   }
 
   return (
@@ -100,15 +119,15 @@ export default function Home() {
         </select>
         {voice && <p className="hint">Consent given {new Date(voice.agreedAt).toLocaleString()}. <button type="button" className="link" disabled={speaking} onClick={remove}>Delete this voice</button></p>}
         <label htmlFor="language">Language</label>
-        <select id="language" value={language} onChange={(e) => setLanguage(e.target.value)}>
+        <select id="language" value={language} disabled={speaking} onChange={(e) => setLanguage(e.target.value)}>
           {LANGUAGES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
         </select>
         <label htmlFor="text">Text</label>
-        <textarea id="text" rows={5} value={text} maxLength={MAX_TEXT} onChange={(e) => setText(e.target.value)} />
-        <p className="hint">{text.length} / {MAX_TEXT}</p>
-        <button disabled={!voice || !text.trim() || speaking}>{speaking ? "Generating, this can take a minute…" : "Generate speech"}</button>
+        <textarea id="text" rows={8} disabled={speaking} value={text} maxLength={MAX_TEXT} onChange={(e) => setText(e.target.value)} />
+        <p className="hint">{text.length} / {MAX_TEXT}. Long scripts are made in parts and joined into one file. Start a new line for a longer pause.</p>
+        <button disabled={!voice || !text.trim() || speaking}>{speaking ? step : "Generate speech"}</button>
         <p role="status" className="bad">{speakMsg}</p>
-        {audio && <><audio controls autoPlay src={audio} /><a href={audio} target="_blank" rel="noreferrer">Open the audio file</a></>}
+        {audio && <><audio controls autoPlay src={audio} /><a href={audio} download={`${voice?.name || "voice"} voiceover.wav`}>Download the audio (WAV)</a></>}
       </form>
       <p className="hint">Voices are kept only in this browser on this device.</p>
     </main>
