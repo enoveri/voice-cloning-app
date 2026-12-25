@@ -69,11 +69,11 @@ export default function Home() {
         <h2>Start free, grow when it pays</h2>
         <div className="table-wrap" tabIndex="0" role="region" aria-label="Plans compared">
           <table>
-            <thead><tr><td /><th scope="col">Free<small>Open now</small></th><th scope="col">Creator<small>Opening soon</small></th><th scope="col">Business<small>Opening soon</small></th></tr></thead>
+            <thead><tr><td /><th scope="col">Free<small>Open now</small></th><th scope="col">Creator<small>UGX 50,000 for 30 days</small></th><th scope="col">Business<small>UGX 200,000 for 30 days</small></th></tr></thead>
             <tbody>{ROWS.map(([k, ...v]) => <tr key={k}><th scope="row">{k}</th>{v.map((x, i) => <td key={i}>{x}</td>)}</tr>)}</tbody>
           </table>
         </div>
-        <div className="plans-end"><Link href="/sign-in?new=1" className="btn">Start free</Link><p>Creator and Business aren&apos;t on sale yet. Join the list from your account and you&apos;ll hear first.</p></div>
+        <div className="plans-end"><Link href="/sign-in?new=1" className="btn">Start free</Link><p>Upgrade from your account with MTN or Airtel Money. Plans don&apos;t renew by themselves.</p></div>
       </section>
 
       <section className="faq">
