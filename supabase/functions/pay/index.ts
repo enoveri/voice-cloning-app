@@ -40,11 +40,15 @@ async function start(user: string, plan: unknown, phone: unknown) {
     method: "POST", headers: auth, signal: AbortSignal.timeout(15000),
     body: JSON.stringify({ category: "MobileMoney", currency: "UGX", walletId: env("IOTEC_WALLET_ID"), externalId: pay.id, payer, amount: pay.amount_ugx, payerNote: "Vetella Voice plan", payeeNote: `Vetella Voice ${pay.plan}` }),
   }).catch(() => null);
-  if (!sent?.ok) console.error("ioTec collect", sent ? sent.status : "no answer");
+  if (!sent?.ok) {
+    // Long numbers and ids are masked, so phone numbers and wallet details stay out of the logs.
+    const why = (await sent?.text().catch(() => "") || "").replace(/[0-9a-f-]{20,}|\d{5,}/gi, "#").slice(0, 400);
+    console.error("ioTec collect", sent ? sent.status : "no answer", "wallet id format ok:", /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(env("IOTEC_WALLET_ID")), why);
+  }
   // A clear refusal ends the payment. Anything unclear stays pending until ioTec confirms it either way.
   if (sent && [400, 401, 403, 422].includes(sent.status)) {
     await rpc("fail_payment", { p_id: pay.id, p_reason: "The request was not accepted" });
-    throw new Told("That payment request wasn't accepted. Check the number and try again.");
+    throw new Told("We couldn't start this payment, and nothing was charged. Check the number or try again later.");
   }
   return { id: pay.id, status: "pending" };
 }
