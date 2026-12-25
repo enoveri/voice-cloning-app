@@ -1,0 +1,12 @@
+const I = ({ d, fill }) => <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" fill={fill ? "currentColor" : "none"} stroke={fill ? "none" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
+export const Mic = () => <I d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3" />;
+export const Stop = () => <I fill d="M8 6h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z" />;
+export const Play = () => <I fill d="M8 5.6v12.8a1 1 0 0 0 1.5.85l10.2-6.4a1 1 0 0 0 0-1.7L9.500 4.750A1 1 0 0 0 8 5.600Z" />;
+export const Pause = () => <I fill d="M7 5h3v14H7zM14 5h3v14h-3z" />;
+export const Pen = () => <I d="M4 20h4L19 9l-4-4L4 16v4ZM13.500 6.500l4 4" />;
+export const People = () => <I d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.500 20a7.500 7.500 0 0 1 15 0" />;
+export const Stack = () => <I d="M4 7h16M4 12h16M4 17h10" />;
+export const Gear = () => <I d="M4 8h10M18 8h2M4 16h2M10 16h10M16 6v4M8 14v4" />;
+export const Down = () => <I d="M12 4v11M7 11l5 5 5-5M5 20h14" />;
+export const Bin = () => <I d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" />;
+export const Plus = () => <I d="M12 5v14M5 12h14" />;

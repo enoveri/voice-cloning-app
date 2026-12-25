@@ -1,11 +1,21 @@
-# Voice Cloning App
+# Vetella Voice
 
-Internal Vetella test tool: enter the speaker's name, tick consent, record or upload a sample, then type text and hear it in that voice.
+Clone a voice from a 30 second reading, then turn scripts into voiceovers in that voice. Live at https://voice.vetelladata.com
 
-Run it with `npm install && npm run dev`. No keys or paid accounts are needed.
+- **App:** Next.js on Vercel. Pushing to `main` publishes.
+- **Data:** Supabase project `vetella-voice` (sign-in, database, private audio files). Schema and rules are in `supabase/migrations`.
+- **Run it:** `npm install && npm run dev`. There are no secrets to set.
 
-- **Model:** Chatterbox Multilingual V3 (MIT licence), through Resemble AI's free public demo on Hugging Face, called from the browser. It is shared, has a daily limit and can be slow or offline. For real use, host the model privately; `NEXT_PUBLIC_TTS_SPACE` points the app at another Space or URL.
-- **Consent:** a voice can't be added without a name and a ticked box. Name, time, wording and version are stored with the sample. Change `lib/consent.js` and bump the version together.
-- **Long scripts:** up to 3,000 characters, split at sentence ends, generated one part at a time and joined in the browser into a single WAV.
-- **Storage:** voices live in the browser (IndexedDB). Clearing site data deletes them and their consent records.
-- **Privacy:** samples are sent to that third-party demo when speech is generated. Don't use sensitive recordings.
+## How it fits together
+- `lib/engines` holds the speech model, which is one swappable part. It currently calls Resemble AI's free public Chatterbox demo from the browser. **That is for testing only:** it is shared and has a small daily limit. A paid model needs its key kept on a server route that checks the user's allowance before generating.
+- `lib/cloud.js` is the only file that talks to Supabase.
+- Plan limits (`plans` table), consent records and file access are enforced by the database, not the browser. Users can't change their own plan.
+- `lib/consent.js` holds the consent wording. Bump the version when it changes.
+
+## Common jobs
+- **Move someone to a paid plan:** set `plan` on their row in `profiles` to `creator` or `business`.
+- **Pause an account:** set `suspended` to true on their `profiles` row. This blocks new voices and voiceovers.
+- **See who wants a paid plan:** `plan_interest`.
+
+## Before a public launch
+Connect a production speech model, email sending through your own domain, payments, and get the privacy notice and terms checked by a lawyer.
