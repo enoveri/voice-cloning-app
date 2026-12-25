@@ -3,7 +3,8 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-const env = (k: string) => Deno.env.get(k) || "";
+// Pasted keys often carry a stray space, line break or quote marks.
+const env = (k: string) => (Deno.env.get(k) || "").trim().replace(/^(["'])(.*)\1$/s, "$2").trim();
 const API = "https://pay.iotec.io/api/collections/";
 const ORIGINS = ["https://voice.vetelladata.com", "http://localhost:3000"];
 
@@ -16,7 +17,10 @@ async function headers() {
     method: "POST", signal: AbortSignal.timeout(8000),
     body: new URLSearchParams({ grant_type: "client_credentials", client_id: env("IOTEC_CLIENT_ID"), client_secret: env("IOTEC_CLIENT_SECRET") }),
   });
-  const token = r.ok && (await r.json()).access_token;
+  const said = await r.json().catch(() => null);
+  const token = r.ok && said?.access_token;
+  // Only the status and ioTec's short error code are logged, never the keys.
+  if (!token) console.error("ioTec sign-in refused", r.status, String(said?.error || "no code").slice(0, 60));
   if (!token) throw new Told("The payment service isn't responding. Try again in a few minutes.");
   return { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
 }
@@ -36,6 +40,7 @@ async function start(user: string, plan: unknown, phone: unknown) {
     method: "POST", headers: auth, signal: AbortSignal.timeout(15000),
     body: JSON.stringify({ category: "MobileMoney", currency: "UGX", walletId: env("IOTEC_WALLET_ID"), externalId: pay.id, payer, amount: pay.amount_ugx, payerNote: "Vetella Voice plan", payeeNote: `Vetella Voice ${pay.plan}` }),
   }).catch(() => null);
+  if (!sent?.ok) console.error("ioTec collect", sent ? sent.status : "no answer");
   // A clear refusal ends the payment. Anything unclear stays pending until ioTec confirms it either way.
   if (sent && [400, 401, 403, 422].includes(sent.status)) {
     await rpc("fail_payment", { p_id: pay.id, p_reason: "The request was not accepted" });
