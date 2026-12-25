@@ -25,7 +25,7 @@ export default function Account({ showPlans }) {
       <InstallApp />
       <section><h2>More</h2><ul className="acts">
         <li><a href="/privacy"><Shield />Privacy and your data</a></li>
-        <li><button onClick={() => db.auth.signOut()}><Exit />Sign out</button></li>
+        <li><button onClick={() => db.auth.signOut({ scope: "local" })}><Exit />Sign out</button></li>
         <li><button className="red" onClick={() => setClosing(true)}><Bin />Close my account</button></li>
       </ul></section>
       <Sheet open={closing} title="Close your account" onClose={() => setClosing(false)}>

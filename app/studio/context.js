@@ -34,15 +34,27 @@ export function StudioProvider({ children }) {
       setData({ ...account, models }); setError("");
     } catch (e) { setError(e.message); }
   }, []);
-  useEffect(() => {
-    db.auth.getSession().then(({ data: d }) => {
-      if (!d.session) return window.location.replace("/sign-in");
-      setEmail(d.session.user.email);
-      refresh();
-    });
-    const { data: sub } = db.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT") window.location.replace("/sign-in"); });
-    return () => sub.subscription.unsubscribe();
+  const [userId, setUserId] = useState("");
+  // Only a missing session sends someone to sign in. A lost connection doesn't: their session is still on this device.
+  const started = useRef(false);
+  const enter = useCallback(async () => {
+    setError("");
+    const { data: d, error: e } = await db.auth.getSession();
+    if (!d.session && e) return setError("You're still signed in, but we can't connect right now. Check your connection and try again.");
+    if (!d.session) return window.location.replace("/sign-in");
+    started.current = true;
+    setEmail(d.session.user.email); setUserId(d.session.user.id); keep.set("vetella-last-email", d.session.user.email);
+    navigator.storage?.persist?.().catch(() => {});
+    refresh();
   }, [refresh]);
+  useEffect(() => {
+    enter();
+    const { data: sub } = db.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT") window.location.replace("/sign-in"); });
+    // Opening the page again renews the session at once. Without it, the sign-in library waits a while after a failed try.
+    const back = () => { if (!started.current) window.location.reload(); };
+    window.addEventListener("online", back);
+    return () => { sub.subscription.unsubscribe(); window.removeEventListener("online", back); };
+  }, [enter]);
 
   // Opens a sound in the player. `load` returns the audio the first time it is needed.
   const play = useCallback((t) => setTrack((now) => (now?.id === t.id ? { ...now, ping: Date.now() } : { ...t, ping: Date.now() })), []);
@@ -50,7 +62,7 @@ export function StudioProvider({ children }) {
   const voice = data && (data.voices.find((v) => v.id === voiceId) || data.voices[0]);
   const model = data && (data.models.find((m) => m.id === modelId && allowed(m, data.plan)) || data.models[0]);
   const lang = data && !model.languages.includes(language) ? "en" : language;
-  return <Studio.Provider value={{ ...data, ready: !!data, error, email, refresh, voice, setVoiceId, model, setModelId, language: lang, setLanguage, script, setScript, track, setTrack, play, toast, say, ...maker }}>{children}</Studio.Provider>;
+  return <Studio.Provider value={{ ...data, ready: !!data, error, email, userId, refresh, retry: () => (started.current ? refresh() : window.location.reload()), voice, setVoiceId, model, setModelId, language: lang, setLanguage, script, setScript, track, setTrack, play, toast, say, ...maker }}>{children}</Studio.Provider>;
 }
 
 // Lives above the pages, so a voiceover carries on while someone looks at another tab.

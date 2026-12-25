@@ -22,9 +22,11 @@ export function OneTap({ onProblem }) {
       // Google signs the hashed value and Supabase checks it against the original, so a stolen token can't be used again.
       const nonce = hex(crypto.getRandomValues(new Uint8Array(24)));
       const hashed = hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(nonce)));
+      let last;
+      try { last = localStorage.getItem("vetella-last-email") || undefined; } catch {}
       if (!live) return;
       google.accounts.id.initialize({
-        client_id: id, nonce: hashed, use_fedcm_for_prompt: true, itp_support: true, cancel_on_tap_outside: false, context: "signin",
+        client_id: id, nonce: hashed, login_hint: last, use_fedcm_for_prompt: true, itp_support: true, cancel_on_tap_outside: false, context: "signin",
         callback: async ({ credential }) => {
           const { error } = await db.auth.signInWithIdToken({ provider: "google", token: credential, nonce });
           if (error) { console.error("one tap", error.code || error.message); onProblem?.(); } else location.assign("/studio");

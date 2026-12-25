@@ -116,12 +116,14 @@ function Languages({ open, onClose, model, models, now, pick }) {
 }
 
 function Welcome() {
+  const { email } = useStudio();
   return (
     <div className="welcome">
       <Bloom />
       <h1>Make a voice that sounds like you</h1>
       <ol><li><Mic /><span><b>Read for 30 seconds</b>The words are on screen.</span></li><li><Shield /><span><b>Agree out loud</b>Your consent is part of the recording.</span></li><li><Spark /><span><b>Type anything</b>Get it back in your voice.</span></li></ol>
       <Link href="/studio/voices?add=1" className="btn go"><Mic />Record my voice</Link>
+      <p className="agree">Signed in as <strong>{email}</strong>. Recorded a voice before? It&apos;s in the account you used then. <a href="/studio/account">Switch account</a></p>
       <p className="agree">By using Vetella Voice you agree to the <a href="/terms">terms</a> and <a href="/privacy">privacy notice</a>, and confirm you are 18 or older.</p>
     </div>
   );
