@@ -13,7 +13,7 @@ export default function Privacy() {
     <h2>Who else handles it</h2>
     <ul><li>Supabase stores accounts, recordings and voiceovers, in Germany.</li><li>Vercel hosts this website.</li><li>ioTec handles mobile money payments. We send them your phone number and the amount. We keep only the last three digits, the amount and the result, and we never see your PIN.</li><li><SpeechProvider /></li></ul>
     <h2>How long</h2>
-    <p>We keep recordings and voiceovers until you delete them. When you delete a voice, its recording is erased, along with any copy the speech provider holds, and the consent record stays until you close your account. Closing your account erases all of it, except payment records, which we keep for our accounts without your name or email.</p>
+    <p>We keep recordings and voiceovers until you delete them. When you delete a voice, its recording is erased, along with any copy ElevenLabs holds for us. The free public demos may hold on to files for a while under their own terms, which we don&apos;t control. The consent record stays until you close your account. Closing your account erases all of it, except payment records, which we keep for our accounts without your name or email.</p>
     <h2>Your choices</h2>
     <p>You can play, download and delete your voices and voiceovers in the studio, and close your account from the Account page. If someone has used your voice without permission, or you want to see or correct what we hold, <a href={CONTACT}>contact us</a>.</p>
   </main><PublicFooter /></>);

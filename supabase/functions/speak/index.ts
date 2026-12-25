@@ -1,7 +1,7 @@
 // Speech through a paid provider, with the provider's key kept here. Callers are checked against their Supabase sign-in.
-// Switches on when ELEVENLABS_API_KEY or FAL_KEY is added as a secret. Until then the app uses its test model.
+// ELEVENLABS_API_KEY and FAL_KEY each switch on their own premium model, for people on a paid plan.
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { active, byId, type Copies, Told } from "./engines.ts";
+import { byId, live, type Copies, Told } from "./engines.ts";
 import { split } from "./split.js";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -39,13 +39,16 @@ async function tidy(limit = 5) {
 }
 
 async function part(user: string, body: Record<string, unknown>) {
-  const engine = active();
-  if (!engine || engine.id !== body.engine) throw new Told("The speech model has just changed. Refresh the page and start again.");
+  const engine = byId(String(body.engine));
+  if (!engine) throw new Told("This model isn't available right now. Choose another.");
+  // Checked here as well as in the app, because every request to a premium model costs money.
+  const p = await ok(db.from("profiles").select("plan, plan_until").eq("id", user).maybeSingle());
+  if (!p || p.plan === "free" || (p.plan_until && Date.parse(p.plan_until) < Date.now())) throw new Told("Premium models come with the Creator and Business plans.");
   const o = await ok(db.from("voiceovers").select("id, script, language, voice_id").eq("id", String(body.id)).eq("user_id", user).eq("status", "started").maybeSingle());
   if (!o) throw new Told("This voiceover has expired. Discard it and start again.");
   const v = await ok(db.from("voices").select("id, sample_path").eq("id", o.voice_id).eq("user_id", user).eq("status", "ready").maybeSingle());
   if (!v) throw new Told("That voice has been deleted. Choose another.");
-  if (!engine.languages.includes(o.language)) throw new Told("This language isn't available with the current speech model. Choose another.");
+  if (!engine.languages.includes(o.language)) throw new Told("This model doesn't speak that language. Choose another.");
   // The script comes from the database, never from the request, so nobody can generate more than they were allowed.
   const parts = split(o.script, engine.maxChars);
   const i = Number(body.index);
@@ -84,8 +87,7 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => ({}));
     if (body.action === "status") {
-      const e = active();
-      return reply({ engine: e && { id: e.id, provider: e.provider, maxChars: e.maxChars, languages: e.languages } });
+      return reply({ engine: null, engines: live().map((e) => ({ id: e.id, maxChars: e.maxChars, languages: e.languages })) });
     }
     const { data } = await db.auth.getUser((req.headers.get("authorization") || "").replace(/^Bearer /, ""));
     if (!data?.user) return reply({ error: "Please sign in again." }, 401);

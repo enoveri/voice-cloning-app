@@ -7,7 +7,7 @@ Clone a voice from a 30 second reading, then turn scripts into voiceovers in tha
 - **Run it:** `npm install && npm run dev`. There are no secrets to set.
 
 ## How it fits together
-- **Speech model:** with no provider key, the app uses Resemble AI's free public Chatterbox demo from the browser. **That is for testing only:** it is shared and has a small daily limit. Adding a key switches to a paid provider, see below.
+- **Speech models:** listed in `lib/engines/index.js`. The free ones are public demos on Hugging Face, plus Pocket, which runs on the visitor's device. **The public demos are shared and can be busy or run out for the day.** Each model names who receives the recording, and the studio shows that before it is first used.
 - `lib/cloud.js` is the only file that talks to Supabase.
 - Plan limits (`plans` table), consent records and file access are enforced by the database, not the browser. Users can't change their own plan.
 - `lib/consent.js` holds the consent wording. Bump the version when it changes.
@@ -19,13 +19,12 @@ Clone a voice from a 30 second reading, then turn scripts into voiceovers in tha
 
 - **Put a plan on sale:** set `price_ugx` on its row in `plans`. While it is empty, people can only join the waiting list.
 
-## Switching on a stronger speech model
-In Supabase, open Edge Functions > Secrets and add **one** of these. The app picks it up on the next page load, with no code change or deploy.
-- `ELEVENLABS_API_KEY`: ElevenLabs, model `eleven_v4`, adds Luganda, Kinyarwanda, Amharic and Somali. Needs an ElevenLabs plan with instant voice cloning. `ELEVENLABS_MODEL` overrides the model.
-- `FAL_KEY`: Chatterbox on fal.ai, the same model family as the test demo. `FAL_MODEL` overrides the endpoint.
-- `SPEECH_ENGINE` (optional): `elevenlabs` or `fal`, if both keys are set.
+## Switching on the premium models
+In Supabase, open Edge Functions > Secrets and add either or both. The app picks them up on the next page load. Only people on a paid plan can use them, and the server checks this.
+- `ELEVENLABS_API_KEY`: Eleven v4, adds Luganda, Kinyarwanda, Amharic and Somali. Needs an ElevenLabs plan with instant voice cloning. `ELEVENLABS_MODEL` overrides the model.
+- `FAL_KEY`: Chatterbox Pro on fal.ai. `FAL_MODEL` overrides the endpoint.
 
-Remove the key and the app goes back to the test model. The code is in `supabase/functions/speak`; another provider is one more entry in `engines.ts`. It keeps `split.js` identical to `lib/split.js` (a test checks this). Scripts are read from the database, calls per voiceover are capped, and delivered speech counts towards the allowance even if it is dropped. **Every free user then costs real money**, up to their `chars_per_month`, so check the free limits in `plans` before adding a key.
+The code is in `supabase/functions/speak`. It keeps `split.js` identical to `lib/split.js` (a test checks this). Scripts are read from the database, calls per voiceover are capped, and delivered speech counts towards the allowance even if it is dropped.
 
 Run the provider tests with `deno test --no-check --allow-env --allow-read tests/`.
 

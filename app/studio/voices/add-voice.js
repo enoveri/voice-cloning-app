@@ -7,7 +7,6 @@ import { encode, printOf, readRecording } from "@/lib/audio";
 import { addVoice } from "@/lib/cloud";
 import { CONSENT_VERSION, readingScript, WHO } from "@/lib/consent";
 import { MAX_SECONDS, MIN_SECONDS, PETALS } from "@/lib/config";
-import { useStudio } from "../context";
 
 const EMPTY = Array(PETALS).fill(0);
 const FACE = { self: Person, present: Pair, child: Child };
@@ -18,7 +17,6 @@ function Hear({ src }) {
   return <><button type="button" className="btn lime" onClick={() => (on ? el.current.pause() : el.current.play().catch(() => {}))}>{on ? <Pause /> : <Play />}{on ? "Pause" : "Play it back"}</button><audio ref={el} src={src} onPlay={() => setOn(true)} onPause={() => setOn(false)} /></>;
 }
 export default function AddVoice({ onClose, onDone }) {
-  const { engine } = useStudio();
   const [who, setWho] = useState("self");
   const [name, setName] = useState("");
   const [agreed, setAgreed] = useState(false);
@@ -73,7 +71,7 @@ export default function AddVoice({ onClose, onDone }) {
   }
   async function save() {
     setMsg(""); setStage("saving");
-    try { await onDone(await addVoice({ name: name.trim(), who, method: take.method, consentText: `${option.consent} Speech model provider: ${engine.provider}.`, consentVersion: CONSENT_VERSION, print: take.print, wav: take.wav })); }
+    try { await onDone(await addVoice({ name: name.trim(), who, method: take.method, consentText: option.consent, consentVersion: CONSENT_VERSION, print: take.print, wav: take.wav })); }
     catch (e) { if (!gone.current) { setMsg(e.message); setStage("check"); } }
   }
 
@@ -84,7 +82,7 @@ export default function AddVoice({ onClose, onDone }) {
       <fieldset className="who"><legend className="sr">Whose voice is it?</legend>{WHO.map((w) => { const Icon = FACE[w.id]; return <label key={w.id}><input type="radio" name="who" checked={who === w.id} onChange={() => { setWho(w.id); setAgreed(false); }} /><i><Icon /></i><span>{w.label}</span><Tick /></label>; })}</fieldset>
       <label className="field" htmlFor="name">{who === "self" ? "Your name" : "Speaker's name"}</label>
       <input id="name" value={name} maxLength={80} autoComplete="off" required onChange={(e) => setName(e.target.value)} />
-      <label className="tick"><input type="checkbox" checked={agreed} required onChange={(e) => setAgreed(e.target.checked)} /><span>{option.consent} The provider is currently {engine.provider}.</span></label>
+      <label className="tick"><input type="checkbox" checked={agreed} required onChange={(e) => setAgreed(e.target.checked)} /><span>{option.consent}</span></label>
       <button className="btn go" disabled={!ready}>Continue<Next /></button>
     </form>
   );

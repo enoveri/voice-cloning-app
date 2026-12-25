@@ -1,4 +1,4 @@
-// Speech providers. The one whose key is present is used; SPEECH_ENGINE ("elevenlabs" or "fal") chooses if both are.
+// Premium speech providers. Each one is switched on by adding its key.
 // Nothing a provider returns, and no key, is ever passed on to the browser. Details go to the function log only.
 export class Told extends Error {}
 export type Ask = { text: string; language: string; seed: number; voiceId: string; sample: () => Promise<Blob>; sampleUrl: () => Promise<string>; copies: Copies };
@@ -115,8 +115,4 @@ const fal: Engine = {
 
 const ALL: [Engine, string][] = [[elevenlabs, "ELEVENLABS_API_KEY"], [fal, "FAL_KEY"]];
 export const byId = (id: string) => ALL.find(([e, key]) => e.id === id && env(key))?.[0] || null;
-export function active(): Engine | null {
-  const wanted = env("SPEECH_ENGINE").trim().toLowerCase();
-  if (wanted) return byId(wanted);
-  return ALL.find(([, key]) => env(key))?.[0] || null;
-}
+export const live = (): Engine[] => ALL.filter(([, key]) => env(key)).map(([e]) => e);

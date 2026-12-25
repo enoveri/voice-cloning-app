@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useStudio } from "./context";
-import { Bell, Book, File, Find, Globe, Megaphone, Mic, Next, Open, Paste, Play, Plus, Screen, Shield, Spark, Tick, Undo } from "@/components/icons";
+import { Bell, Book, File, Find, Globe, Megaphone, Mic, Next, Open, Paste, Play, Plus, Screen, Shield, Spark, Swap, Tick, Undo } from "@/components/icons";
 import { Bloom } from "@/components/bloom";
 import { Mark } from "@/components/mark";
+import ModelSheet, { ModelIcon } from "./models";
 import { Sheet } from "@/components/sheet";
 import { voiceoverAudio, voiceSample } from "@/lib/cloud";
 import { LANGUAGES, languageName } from "@/lib/config";
@@ -19,10 +20,11 @@ const STARTERS = [
 ];
 export default function Create() {
   const s = useStudio();
-  const { voices, voiceovers, voice, setVoiceId, plan, usage, engine, language, setLanguage, script, setScript, step, job, msg, setMsg, make, drop, play, say } = s;
+  const { voices, voiceovers, voice, setVoiceId, plan, usage, model, models, setModelId, language, setLanguage, script, setScript, step, job, msg, setMsg, swap, make, drop, play, say } = s;
   const router = useRouter();
   const [sheet, setSheet] = useState("");
   const [last, setLast] = useState(null);
+  const [need, setNeed] = useState("");
   const box = useRef(null), file = useRef(null), mac = useRef(false);
   useEffect(() => { mac.current = /Mac/.test(navigator.platform); }, []);
   if (!voices.length) return <Welcome />;
@@ -31,7 +33,7 @@ export default function Create() {
   const over = n > plan.chars_per_script ? `${(n - plan.chars_per_script).toLocaleString()} characters over your plan's limit per script` : n > left ? `Only ${Math.max(0, left).toLocaleString()} characters left this month` : "";
   const busy = !!step, held = busy || !!job;
   const put = (t) => { setLast(script); setScript(t); setMsg(""); };
-  const go = () => { if (!busy && !job && n && !over) make(null, { script, voice, language }); };
+  const go = () => { if (!busy && !job && n && !over) make(null, { script, voice, language, model }); };
   async function paste() {
     try { const t = await navigator.clipboard.readText(); if (t.trim()) put(script.trim() ? `${script.trimEnd()}\n${t.trim()}` : t.trim()); else say("There's no text to paste"); }
     catch { box.current.focus(); say("Press and hold in the box to paste"); }
@@ -65,12 +67,13 @@ export default function Create() {
         <div className="picks">
           <button className="pick" disabled={held} onClick={() => setSheet("voice")}><Mark voice={voice} /><span><small>Voice</small><b>{voice.name}</b></span><Open /></button>
           <button className="pick" disabled={held} onClick={() => setSheet("language")}><i className="pick-ico"><Globe /></i><span><small>Language</small><b>{languageName(language)}</b></span><Open /></button>
+          <button className="pick wide-pick" disabled={held} onClick={() => { setNeed(""); setSheet("model"); }}><i className="pick-ico"><ModelIcon id={model.id} /></i><span><small>Model</small><b>{model.name}</b></span><Open /></button>
         </div>
         {(msg || (job && !busy)) && <p role="alert" className="note">{msg}{job && !busy && job.clips.length > 0 && ` ${job.clips.length} of ${job.parts.length} parts are done and kept while this page is open.`}</p>}
         {busy ? (
           <div className="making" role="status"><Bloom /><div><b>{step.text}</b><span className="ticks" aria-hidden="true">{Array.from({ length: Math.min(step.of || 1, 40) }, (_, i) => <i key={i} className={i < step.done ? "done" : i === step.done ? "now" : ""} />)}</span><small>You can look around. This keeps going.</small></div></div>
         ) : job ? (
-          <div className="row"><button className="btn go" onClick={() => make(job)}>Carry on</button><button className="btn plain" onClick={drop}>Discard</button></div>
+          <div className="row">{swap ? <button className="btn go" onClick={() => setSheet("swap")}><Swap />Try another model</button> : <button className="btn go" onClick={() => make(job)}>Carry on</button>}{swap && <button className="btn plain" onClick={() => make(job)}>Retry</button>}<button className="btn plain" onClick={drop}>Discard</button></div>
         ) : <button className="btn go" disabled={!n || !!over} onClick={go}><Spark />Generate voiceover</button>}
         {over && <Link className="over" href="/studio/account?plan=1">Get a bigger plan<Next /></Link>}
         {voiceovers.length > 0 && (
@@ -90,19 +93,23 @@ export default function Create() {
         </ul>
         {voices.length < plan.max_voices ? <button className="btn plain wide" onClick={() => router.push("/studio/voices?add=1")}><Plus />Add a voice</button> : <Link className="btn plain wide" href="/studio/account?plan=1">Get more voices</Link>}
       </Sheet>
-      <Languages open={sheet === "language"} onClose={() => setSheet("")} ids={engine.languages} now={language} pick={(id) => { setLanguage(id); setSheet(""); }} />
+      <Languages open={sheet === "language"} onClose={() => setSheet("")} model={model} models={models} now={language} pick={(id) => { setLanguage(id); if (model.languages.includes(id)) return setSheet(""); setNeed(id); setSheet("model"); }} />
+      <ModelSheet open={sheet === "model"} now={model} need={need} onClose={() => setSheet("")} onPick={(m) => { setModelId(m.id); if (need) setLanguage(need); setSheet(""); }} />
+      {job && <ModelSheet open={sheet === "swap"} now={job.engine} need={job.row.language} onClose={() => setSheet("")} onPick={(m) => { setModelId(m.id); setSheet(""); make(job, null, m); }} />}
     </div>
   );
 }
 
-function Languages({ open, onClose, ids, now, pick }) {
+function Languages({ open, onClose, model, models, now, pick }) {
   const [q, setQ] = useState("");
   useEffect(() => { if (open) setQ(""); }, [open]);
-  const shown = LANGUAGES.filter(([id, l]) => ids.includes(id) && l.toLowerCase().includes(q.trim().toLowerCase()));
+  const shown = LANGUAGES.filter(([, l]) => l.toLowerCase().includes(q.trim().toLowerCase()));
+  const mine = shown.filter(([id]) => model.languages.includes(id)), rest = shown.filter(([id]) => !model.languages.includes(id));
   return (
     <Sheet open={open} title="Script language" onClose={onClose}>
       <label className="find"><Find /><input type="search" placeholder="Search languages" aria-label="Search languages" value={q} onChange={(e) => setQ(e.target.value)} /></label>
-      <ul className="langs-pick">{shown.map(([id, l]) => <li key={id}><button aria-pressed={id === now} onClick={() => pick(id)}><i>{id}</i>{l}{id === now && <Tick />}</button></li>)}</ul>
+      <ul className="langs-pick">{mine.map(([id, l]) => <li key={id}><button aria-pressed={id === now} onClick={() => pick(id)}><i>{id}</i>{l}{id === now && <Tick />}</button></li>)}</ul>
+      {rest.length > 0 && <><h3 className="model-head">With another model</h3><ul className="langs-pick">{rest.map(([id, l]) => { const able = models.filter((m) => m.languages.includes(id)); return <li key={id}><button onClick={() => pick(id)}><i>{id}</i><span>{l}<small>{able.some((m) => m.tier === "free") ? able.find((m) => m.tier === "free").name : "Premium"}</small></span></button></li>; })}</ul></>}
       {!shown.length && <p className="quiet-line">No language matches “{q}”.</p>}
     </Sheet>
   );
