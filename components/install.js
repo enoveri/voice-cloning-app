@@ -37,5 +37,5 @@ export function InstallBar() {
   useEffect(() => { try { setShut(Date.now() - Number(localStorage.getItem(LATER) || 0) < 2.592e9); } catch { setShut(false); } }, []);
   const close = () => { setShut(true); try { localStorage.setItem(LATER, String(Date.now())); } catch {} };
   if (!show || shut) return null;
-  return <aside className="install-bar" aria-label="Install the app"><img src="/icons/wave-192.png" alt="" width="40" height="40" /><p><b>Get the app</b><span>{ready ? "Opens faster, full screen" : IOS}</span></p>{ready && <button className="btn small" onClick={async () => { if (!(await install())) close(); }}>Install</button>}<button className="ib" aria-label="Not now" onClick={close}><Close /></button></aside>;
+  return <aside className="install-bar" aria-label="Install the app"><img src="/icons/burst-192.png" alt="" width="40" height="40" /><p><b>Get the app</b><span>{ready ? "Opens faster, full screen" : IOS}</span></p>{ready && <button className="btn small" onClick={async () => { if (!(await install())) close(); }}>Install</button>}<button className="ib" aria-label="Not now" onClick={close}><Close /></button></aside>;
 }
