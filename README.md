@@ -17,5 +17,10 @@ Clone a voice from a 30 second reading, then turn scripts into voiceovers in tha
 - **Pause an account:** set `suspended` to true on their `profiles` row. This blocks new voices and voiceovers.
 - **See who wants a paid plan:** `plan_interest`.
 
+- **Put a plan on sale:** set `price_ugx` on its row in `plans`. While it is empty, people can only join the waiting list.
+
+## Payments
+MTN MoMo and Airtel Money go through ioTec Pay, in the Supabase edge function `pay` (`supabase/functions/pay`). It needs three secrets, set in Supabase under Edge Functions > Secrets: `IOTEC_CLIENT_ID`, `IOTEC_CLIENT_SECRET`, `IOTEC_WALLET_ID`. A plan is only granted after ioTec itself confirms the amount, wallet and reference. Each payment buys 30 days and does not renew by itself.
+
 ## Before a public launch
-Connect a production speech model, email sending through your own domain, payments, and get the privacy notice and terms checked by a lawyer.
+Connect a production speech model, email sending through your own domain, the ioTec secrets and prices, and get the privacy notice and terms checked by a lawyer.

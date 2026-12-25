@@ -67,6 +67,7 @@ table{width:100%;border-collapse:collapse;text-align:left} th,td{padding:18px cl
 
 .door{min-height:100svh;display:grid;grid-template-rows:auto 1fr} .door aside{height:30svh;background:var(--royal);overflow:hidden;display:grid;place-items:end center} .door aside .bloom{width:min(100vw,60svh);margin-bottom:-28svh;color:var(--lime)}
 .door main{width:100%;max-width:480px;margin:0 auto;padding:28px var(--pad) 40px;color:var(--deep)} .door form{margin-top:30px;color:var(--ink)} .door h1{font-size:2.5rem;margin-bottom:8px} .door form>p:not([role]){color:var(--soft)} .door label{display:block;margin:18px 0 6px;font-weight:500} .door small{display:block;margin-top:8px;font-size:.92rem;color:var(--soft)} .door .btn{margin:22px 0 14px} .switch{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:18px} .switch button{min-height:44px;padding:0;border:0;background:none;color:var(--royal);font-weight:600}
+.door .google{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:54px;margin-top:22px;border:1.5px solid #8493b0;border-radius:16px;background:#fff;font-weight:600} .door .google:hover{background:var(--paper)} .door .google svg{width:22px;height:22px} .door form>p.or{margin:18px 0 0;text-align:center;font-size:.95rem}
 .waiting{min-height:100svh;display:grid;place-content:center;justify-items:center;gap:20px;padding:var(--pad);text-align:center;color:var(--soft)}
 
 .studio{min-height:100svh;padding-bottom:calc(72px + env(safe-area-inset-bottom))} .rail>.brand,.rail-use{display:none}
@@ -108,3 +109,7 @@ table{width:100%;border-collapse:collapse;text-align:left} th,td{padding:18px cl
   .booth .reading{font-size:clamp(1.500rem,2.150vw,2.300rem);line-height:1.36} .booth{grid-template-columns:1.25fr 1fr;align-content:center;align-items:center;gap:48px} .booth .bloom{width:min(38vw,64svh)} .library>li{grid-template-columns:72px minmax(0,1fr) minmax(220px,340px) auto;align-items:center;gap:20px} .library .player,.library .row{grid-column:auto} .library .row{flex-wrap:nowrap}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important} html{scroll-behavior:auto}}
+.upgrades h3 span{margin-left:12px;font:500 1rem "Onest Variable",sans-serif;letter-spacing:0;color:var(--royal)} .upgrades form{width:100%} .upgrades form label{display:block;margin-bottom:8px;font-weight:600} .upgrades form input{flex:1 1 200px;max-width:320px}
+.waiting-pay{margin:18px calc(var(--pad)*-1) 0;padding:24px var(--pad);background:var(--lime);color:var(--navy)} .waiting-pay strong{font:600 1.4rem var(--head)} .waiting-pay p{margin:6px 0 16px} .waiting-pay .btn{background:var(--navy);color:#fff}
+.account section>.btn{margin-top:16px} main.empty{min-height:100svh}
+@media (display-mode:standalone){.studio main{background:linear-gradient(var(--royal),var(--royal)) 0 0/100% env(safe-area-inset-top) no-repeat}}
