@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Bloom, petal } from "@/components/bloom";
 import { openMic } from "@/components/mic";
-import { Mic, Stop } from "@/components/icons";
+import { Back, Child, File, Mic, Next, Pair, Pause, Person, Play, Redo, Stop, Tick } from "@/components/icons";
 import { encode, printOf, readRecording } from "@/lib/audio";
 import { addVoice } from "@/lib/cloud";
 import { CONSENT_VERSION, readingScript, WHO } from "@/lib/consent";
@@ -10,6 +10,13 @@ import { MAX_SECONDS, MIN_SECONDS, PETALS } from "@/lib/config";
 import { useStudio } from "../context";
 
 const EMPTY = Array(PETALS).fill(0);
+const FACE = { self: Person, present: Pair, child: Child };
+const Steps = ({ at }) => <ol className="steps" aria-label={`Step ${at} of 3`}>{["Details", "Record", "Listen"].map((t, i) => <li key={t} className={i + 1 < at ? "done" : i + 1 === at ? "now" : ""}><i>{i + 1 < at ? <Tick /> : i + 1}</i>{t}</li>)}</ol>;
+function Hear({ src }) {
+  const el = useRef(null);
+  const [on, setOn] = useState(false);
+  return <><button type="button" className="btn lime" onClick={() => (on ? el.current.pause() : el.current.play().catch(() => {}))}>{on ? <Pause /> : <Play />}{on ? "Pause" : "Play it back"}</button><audio ref={el} src={src} onPlay={() => setOn(true)} onPause={() => setOn(false)} /></>;
+}
 export default function AddVoice({ onClose, onDone }) {
   const { engine } = useStudio();
   const [who, setWho] = useState("self");
@@ -71,33 +78,33 @@ export default function AddVoice({ onClose, onDone }) {
   }
 
   if (stage === "details") return (
-    <form className="add-voice" onSubmit={(e) => { e.preventDefault(); if (ready) setStage("record"); }}>
-      <h1 ref={head} tabIndex="-1">Add a voice</h1>
-      <fieldset className="who"><legend>Whose voice is it?</legend>{WHO.map((w) => <label key={w.id}><input type="radio" name="who" checked={who === w.id} onChange={() => { setWho(w.id); setAgreed(false); }} />{w.label}</label>)}</fieldset>
-      <label htmlFor="name">{who === "self" ? "Your name" : "Speaker's name"}</label>
+    <form className="add" onSubmit={(e) => { e.preventDefault(); if (ready) setStage("record"); }}>
+      <header className="add-top"><button type="button" className="ib" aria-label="Back to voices" onClick={onClose}><Back /></button><Steps at={1} /></header>
+      <h1 ref={head} tabIndex="-1">Whose voice is it?</h1>
+      <fieldset className="who"><legend className="sr">Whose voice is it?</legend>{WHO.map((w) => { const Icon = FACE[w.id]; return <label key={w.id}><input type="radio" name="who" checked={who === w.id} onChange={() => { setWho(w.id); setAgreed(false); }} /><i><Icon /></i><span>{w.label}</span><Tick /></label>; })}</fieldset>
+      <label className="field" htmlFor="name">{who === "self" ? "Your name" : "Speaker's name"}</label>
       <input id="name" value={name} maxLength={80} autoComplete="off" required onChange={(e) => setName(e.target.value)} />
       <label className="tick"><input type="checkbox" checked={agreed} required onChange={(e) => setAgreed(e.target.checked)} /><span>{option.consent} The provider is currently {engine.provider}.</span></label>
-      <div className="row"><button className="btn" disabled={!ready}>Continue to recording</button><button type="button" className="btn plain" onClick={onClose}>Cancel</button></div>
+      <button className="btn go" disabled={!ready}>Continue<Next /></button>
     </form>
   );
-  const live = stage === "recording";
+  const live = stage === "recording", heard = stage === "check" || stage === "saving";
   return (
     <div className="booth">
+      <header className="add-top"><button type="button" className="ib" aria-label="Back" disabled={live || stage === "saving"} onClick={() => { setMsg(""); if (heard) { setTake(null); setStage("record"); } else setStage("details"); }}><Back /></button><Steps at={heard ? 3 : 2} /></header>
       <div className="booth-words">
-        <h1 ref={head} tabIndex="-1">{stage === "check" || stage === "saving" ? "Listen back" : "Read this aloud"}</h1>
-        {stage === "check" || stage === "saving"
-          ? <><p>Clear, with no other voices or noise? Save it. If not, record it again.</p><audio controls src={take.url} aria-label="Your recording" /></>
-          : <p className="reading">{readingScript(who, name.trim())}</p>}
+        <h1 ref={head} tabIndex="-1">{heard ? "How does it sound?" : "Read this aloud"}</h1>
+        {heard ? <p className="hint">Clear, with no other voices or noise? Save it. If not, record it again.</p> : <p className="reading">{readingScript(who, name.trim())}</p>}
       </div>
       <div className="booth-mic">
         <Bloom svgRef={svg} key={stage === "asking" || live ? "live" : take ? "take" : "rest"} values={take ? take.print : EMPTY}>
-          {stage === "check" || stage === "saving" ? <b>{name.trim().slice(0, 1).toUpperCase()}</b>
+          {heard ? <b>{name.trim().slice(0, 1).toUpperCase()}</b>
             : <button type="button" onClick={live ? stop : start} disabled={stage === "asking" || stage === "reading"}>{live ? <Stop /> : <Mic />}<span>{live ? `${secs}s` : stage === "asking" ? "Allow mic" : stage === "reading" ? "Checking" : "Record"}</span></button>}
         </Bloom>
         <p role="status" className="bad">{msg}</p>
-        {(stage === "check" || stage === "saving")
-          ? <div className="row"><button className="btn lime" disabled={stage === "saving"} onClick={save}>{stage === "saving" ? "Saving…" : "Save voice"}</button><button className="btn ghost" disabled={stage === "saving"} onClick={() => { setTake(null); setMsg(""); setStage("record"); }}>Record again</button></div>
-          : stage === "record" && <div className="row"><button className="btn ghost" onClick={() => { setMsg(""); setStage("details"); }}>Back</button>{who === "self" && <label className="btn ghost">Upload a file instead<input type="file" accept="audio/*" className="sr" onChange={(e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; setMsg(""); if (f.size > 25e6) setMsg("Choose a file under 25 MB."); else keep(f, "ticked"); }} /></label>}</div>}
+        {heard ? <div className="booth-do"><Hear src={take.url} /><button className="btn ghost" disabled={stage === "saving"} onClick={() => { setTake(null); setMsg(""); setStage("record"); }}><Redo />Record again</button><button className="btn white" disabled={stage === "saving"} onClick={save}><Tick />{stage === "saving" ? "Saving…" : "Save voice"}</button></div>
+          : <p className="booth-tip">{live ? (secs < MIN_SECONDS ? "Keep going, at your normal pace" : "Tap to stop when you've finished") : "A quiet room makes the biggest difference"}</p>}
+        {stage === "record" && who === "self" && <label className="btn ghost small"><File />Upload a file instead<input type="file" accept="audio/*" className="sr" onChange={(e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; setMsg(""); if (f.size > 25e6) setMsg("Choose a file under 25 MB."); else keep(f, "ticked"); }} /></label>}
       </div>
     </div>
   );

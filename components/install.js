@@ -22,8 +22,8 @@ export function InstallApp() {
   }, []);
   if (where === "installed" || (!ready && where !== "ios")) return null;
   return (
-    <section><h2>Put it on your home screen</h2><p>Open Vetella Voice like any other app, full screen.</p>
-      {ready ? <button className="btn" onClick={async () => { ready.prompt(); await ready.userChoice; offer = null; tell(); }}><Down />Install app</button> : <p>In Safari, tap the Share button, then <strong>Add to Home Screen</strong>.</p>}
+    <section className="install"><h2>Put it on your home screen</h2><p>Open Vetella Voice like any other app, full screen.</p>
+      {ready ? <button className="btn small" onClick={async () => { ready.prompt(); await ready.userChoice; offer = null; tell(); }}><Down />Install app</button> : <p>In Safari, tap the Share button, then <strong>Add to Home Screen</strong>.</p>}
     </section>
   );
 }

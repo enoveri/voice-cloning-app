@@ -3,7 +3,7 @@ import HeroBloom from "./hero-bloom";
 import { Bloom } from "@/components/bloom";
 import { PublicFooter, PublicHeader } from "@/components/public-shell";
 import Languages from "@/components/languages";
-import { Down, Play } from "@/components/icons";
+import { Bin, Clock, Down, Mic, Pen, Person, Play, Shield, Spark, Text } from "@/components/icons";
 
 const WAVE = Array.from({ length: 72 }, (_, i) => 12 + 74 * Math.abs(Math.sin(i * 0.42) * Math.sin(i * 0.11 + 0.6)) + 10 * Math.abs(Math.sin(i * 2.3)));
 const ROWS = [
@@ -26,7 +26,8 @@ export default function Home() {
           <div className="hero-words">
             <h1>Record once. Narrate everything.</h1>
             <p>Read for 30 seconds. After that, type any script and download the voiceover, in your own voice.</p>
-            <Link href="/sign-in?new=1" className="btn lime">Start free</Link>
+            <div className="row"><Link href="/sign-in?new=1" className="btn lime"><Mic />Start free</Link><Link href="#how" className="btn ghost">See how it works</Link></div>
+            <ul className="hero-facts"><li><Clock />Ready in a minute</li><li><Shield />Your consent, on record</li><li><Down />MP3 and WAV</li></ul>
           </div>
           <HeroBloom />
         </main>
@@ -36,15 +37,15 @@ export default function Home() {
         <h2>From one reading to a finished voiceover</h2>
         <ol>
           <li>
-            <div><h3>Read a short passage</h3><p>We put the words on screen. Each second you speak grows a petal, so you always know how much is left.</p></div>
+            <div><i className="ico"><Mic /></i><h3>Read a short passage</h3><p>We put the words on screen. Each second you speak grows a petal, so you always know how much is left.</p></div>
             <div className="demo demo-read"><Bloom /><p>I am speaking at my normal pace, in a quiet room. <span>Some mornings I wake before the sun and listen to the birds.</span></p></div>
           </li>
           <li>
-            <div><h3>Write what you want to say</h3><p>Paste a full script. Long ones are split at the ends of sentences and joined back together, with natural pauses.</p></div>
+            <div><i className="ico"><Pen /></i><h3>Write what you want to say</h3><p>Paste a full script. Long ones are split at the ends of sentences and joined back together, with natural pauses.</p></div>
             <div className="demo demo-write"><p>Welcome back to the channel. Today I&apos;m showing you three ways to save on data.</p><p>First, open your settings.<i /></p><small>108 characters, about 8 seconds</small></div>
           </li>
           <li>
-            <div><h3>Download it</h3><p>Take the MP3 or WAV into CapCut, Premiere or whatever you edit with. Every voiceover stays in your library.</p></div>
+            <div><i className="ico"><Down /></i><h3>Download it</h3><p>Take the MP3 or WAV into CapCut, Premiere or whatever you edit with. Every voiceover stays in your library.</p></div>
             <div className="demo demo-get"><span className="round" aria-hidden="true"><Play /></span><span className="wave" aria-hidden="true">{WAVE.map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</span><span className="round line" aria-hidden="true"><Down /></span></div>
           </li>
         </ol>
@@ -58,10 +59,10 @@ export default function Home() {
       <section className="consent" id="consent">
         <div><h2>No voice without its owner</h2><p>A voice is as personal as a face. So consent here is part of making the clone, not a box at the end of a form.</p></div>
         <dl>
-          <div><dt>Said out loud</dt><dd>When adults record here, they agree in their own voice, inside the recording itself.</dd></div>
-          <div><dt>Kept on record</dt><dd>Who agreed, when, and the exact words they saw are stored with every voice.</dd></div>
-          <div><dt>Private to you</dt><dd>Recordings are locked to your account. Other people using Vetella Voice can&apos;t find or use them.</dd></div>
-          <div><dt>Gone when you say</dt><dd>Delete a voice, or your whole account, whenever you like.</dd></div>
+          <div><i className="ico"><Mic /></i><dt>Said out loud</dt><dd>When adults record here, they agree in their own voice, inside the recording itself.</dd></div>
+          <div><i className="ico"><Shield /></i><dt>Kept on record</dt><dd>Who agreed, when, and the exact words they saw are stored with every voice.</dd></div>
+          <div><i className="ico"><Person /></i><dt>Private to you</dt><dd>Recordings are locked to your account. Other people using Vetella Voice can&apos;t find or use them.</dd></div>
+          <div><i className="ico"><Bin /></i><dt>Gone when you say</dt><dd>Delete a voice, or your whole account, whenever you like.</dd></div>
         </dl>
       </section>
 
@@ -70,7 +71,7 @@ export default function Home() {
         <div className="table-wrap" tabIndex="0" role="region" aria-label="Plans compared">
           <table>
             <thead><tr><td /><th scope="col">Free<small>Open now</small></th><th scope="col">Creator<small>UGX 50,000 for 30 days</small></th><th scope="col">Business<small>UGX 200,000 for 30 days</small></th></tr></thead>
-            <tbody>{ROWS.map(([k, ...v]) => <tr key={k}><th scope="row">{k}</th>{v.map((x, i) => <td key={i}>{x}</td>)}</tr>)}</tbody>
+            <tbody>{ROWS.map(([k, ...v], r) => { const Icon = [Mic, Text, Pen, Spark, Down][r]; return <tr key={k}><th scope="row"><span><Icon />{k}</span></th>{v.map((x, i) => <td key={i}>{x}</td>)}</tr>; })}</tbody>
           </table>
         </div>
         <div className="plans-end"><Link href="/sign-in?new=1" className="btn">Start free</Link><p>Upgrade from your account with MTN or Airtel Money. Plans don&apos;t renew by themselves.</p></div>

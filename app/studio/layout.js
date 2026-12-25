@@ -1,4 +1,5 @@
+import "./studio.css";
 import { StudioProvider } from "./context";
-import Nav from "./nav";
+import Shell from "./shell";
 export const metadata = { title: "Studio", robots: { index: false } };
-export default function Layout({ children }) { return <StudioProvider><div className="studio"><Nav /><main>{children}</main></div></StudioProvider>; }
+export default function Layout({ children }) { return <StudioProvider><Shell>{children}</Shell></StudioProvider>; }

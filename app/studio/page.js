@@ -1,101 +1,120 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useStudio } from "./context";
+import { Bell, Book, File, Find, Globe, Megaphone, Mic, Next, Open, Paste, Play, Plus, Screen, Shield, Spark, Tick, Undo } from "@/components/icons";
 import { Bloom } from "@/components/bloom";
-import { Down, Plus } from "@/components/icons";
-import Player from "@/components/player";
-import { encode, join, printOf, toMp3 } from "@/lib/audio";
-import { failVoiceover, saveVoiceover, startVoiceover, voiceSample } from "@/lib/cloud";
-import { LANGUAGES } from "@/lib/config";
-import { fileName, saveFile } from "@/lib/save";
-import { split } from "@/lib/split";
+import { Mark } from "@/components/mark";
+import { Sheet } from "@/components/sheet";
+import { voiceoverAudio, voiceSample } from "@/lib/cloud";
+import { LANGUAGES, languageName } from "@/lib/config";
+import { clock } from "@/lib/save";
 
-const DRAFT = "vetella-voice-draft";
+const STARTERS = [
+  [Megaphone, "Advert", "Tired of losing time to paperwork? There's a simpler way.\nOpen the app, take one photo, and you're done.\nTry it free today."],
+  [Screen, "Video intro", "Welcome back to the channel. Today I'm showing you three simple ways to save on data.\nStay to the end, because the last one surprised even me."],
+  [Book, "Story", "The rain had stopped just before sunrise. On the hill above the lake, one small light was still on.\nInside, someone was waiting for a letter."],
+  [Bell, "Announcement", "Good morning, everyone. Our office will be closed on Friday for the public holiday.\nWe open again on Monday at eight o'clock. Thank you, and have a restful weekend."],
+];
 export default function Create() {
-  const { voices, voice, setVoiceId, plan, usage, refresh, engine } = useStudio();
-  const [script, setScript] = useState("");
-  const [language, setLanguage] = useState("en");
-  const [step, setStep] = useState(null);
-  const [msg, setMsg] = useState("");
-  const [job, setJob] = useState(null);
-  const [result, setResult] = useState(null);
-  const done = useRef(null);
+  const s = useStudio();
+  const { voices, voiceovers, voice, setVoiceId, plan, usage, engine, language, setLanguage, script, setScript, step, job, msg, setMsg, make, drop, play, say } = s;
+  const router = useRouter();
+  const [sheet, setSheet] = useState("");
+  const [last, setLast] = useState(null);
+  const box = useRef(null), file = useRef(null), mac = useRef(false);
+  useEffect(() => { mac.current = /Mac/.test(navigator.platform); }, []);
+  if (!voices.length) return <Welcome />;
 
-  useEffect(() => { try { setScript(localStorage.getItem(DRAFT) || ""); } catch {} }, []);
-  const write = (t) => { setScript(t); setMsg(""); try { localStorage.setItem(DRAFT, t); } catch {} };
-  useEffect(() => { if (result) done.current?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [result]);
-  useEffect(() => {
-    if (!step) return;
-    const hold = (e) => e.preventDefault();
-    window.addEventListener("beforeunload", hold);
-    return () => window.removeEventListener("beforeunload", hold);
-  }, [step]);
-
-  // A job keeps its finished parts, so a failed one can carry on where it stopped.
-  async function run(j) {
-    setMsg(""); setResult(null);
-    try {
-      if (!j) {
-        setStep({ text: "Starting…", at: 0 });
-        const parts = split(script, engine.maxChars);
-        const row = await startVoiceover(voice.id, script, language);
-        j = { row, engine, parts, clips: [], voice, seed: 1 + Math.floor(Math.random() * 1e6) };
-        setJob(j);
-      }
-      const { row, parts, clips } = j;
-      setStep({ text: "Loading the voice…", at: 0 });
-      const sample = j.engine.server ? null : await voiceSample(j.voice);
-      while (clips.length < parts.length) {
-        setStep({ text: parts.length > 1 ? `Speaking part ${clips.length + 1} of ${parts.length}…` : "Speaking your script…", at: clips.length / parts.length });
-        clips.push(await j.engine.generate({ row, index: clips.length, text: parts[clips.length].text, sample, language: row.language, seed: j.seed }));
-      }
-      setStep({ text: "Finishing the audio…", at: 0.95 });
-      const { samples, rate, seconds } = await join(clips, parts.map((p) => p.pause));
-      const mp3 = await toMp3(samples, rate);
-      let saved = true;
-      try { await saveVoiceover(row, mp3, seconds); } catch { saved = false; }
-      setResult({ id: row.id, title: row.title, seconds, mp3, wav: encode(samples, rate, "voiceover.wav"), wave: printOf(samples, 96), saved });
-      setJob(null);
-    } catch (e) { setMsg(e.message); } finally { setStep(null); refresh(); }
-  }
-  async function drop() { const id = job.row.id; setJob(null); setMsg(""); await failVoiceover(id).catch(() => {}); refresh(); }
-
-  if (!voices.length) return (
-    <div className="empty"><Bloom /><h1>Start with your voice</h1><p>Read a short passage out loud and we&apos;ll build a voice you can write for. It takes about a minute.</p><Link href="/studio/voices?add=1" className="btn">Add your voice</Link></div>
-  );
   const n = script.trim().length, left = plan.chars_per_month - usage.chars_used;
-  const over = n > plan.chars_per_script ? `This script is ${(n - plan.chars_per_script).toLocaleString()} characters over your plan's limit.` : n > left ? `You have ${left.toLocaleString()} characters left this month.` : "";
-  const busy = !!step;
+  const over = n > plan.chars_per_script ? `${(n - plan.chars_per_script).toLocaleString()} characters over your plan's limit per script` : n > left ? `Only ${Math.max(0, left).toLocaleString()} characters left this month` : "";
+  const busy = !!step, held = busy || !!job;
+  const put = (t) => { setLast(script); setScript(t); setMsg(""); };
+  const go = () => { if (!busy && !job && n && !over) make(null, { script, voice, language }); };
+  async function paste() {
+    try { const t = await navigator.clipboard.readText(); if (t.trim()) put(script.trim() ? `${script.trimEnd()}\n${t.trim()}` : t.trim()); else say("There's no text to paste"); }
+    catch { box.current.focus(); say("Press and hold in the box to paste"); }
+  }
+  async function fromFile(f) {
+    if (!f) return;
+    if (f.size > 200000) return setMsg("Choose a text file under 200 KB.");
+    const t = (await f.text()).trim();
+    if (t.includes("\u0000")) return setMsg("That isn't a plain text file. Save your script as .txt first.");
+    put(t);
+  }
   return (
-    <div className="create">
-      <h1 className="sr">Create a voiceover</h1>
-      <fieldset className="cast" disabled={busy || !!job}>
-        <legend>Voice</legend>
-        <div>
-          {voices.map((v) => <label key={v.id}><input type="radio" name="voice" checked={v.id === voice.id} onChange={() => setVoiceId(v.id)} /><Bloom values={v.print} /><span>{v.name}</span></label>)}
-          <Link href="/studio/voices?add=1"><span className="add"><Plus /></span><span>Add voice</span></Link>
+    <div className="make">
+      <section className="paper" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { if (held || !e.dataTransfer.files[0]) return; e.preventDefault(); fromFile(e.dataTransfer.files[0]); }}>
+        <div className="tools">
+          <h1>New voiceover</h1>
+          <div>
+            <button className="tool" aria-label="Paste" title="Paste" disabled={held} onClick={paste}><Paste /><span>Paste</span></button>
+            <button className="tool" aria-label="Open file" title="Open file" disabled={held} onClick={() => file.current.click()}><File /><span>Open file</span></button>
+            {last !== null ? <button className="tool" aria-label="Undo" title="Undo" disabled={held} onClick={() => { setScript(last); setLast(null); }}><Undo /><span>Undo</span></button>
+              : <button className="tool" aria-label="Start fresh" title="Start fresh" disabled={held || !script} onClick={() => put("")}><Plus /><span>Start fresh</span></button>}
+            <input ref={file} type="file" accept=".txt,.md,text/plain" hidden onChange={(e) => { fromFile(e.target.files[0]); e.target.value = ""; }} />
+          </div>
         </div>
-      </fieldset>
-      <div className="sheet">
-        <div className="sheet-top"><label htmlFor="script">Script</label><span><label htmlFor="language">Language</label><select id="language" value={language} disabled={busy || !!job} onChange={(e) => setLanguage(e.target.value)}>{LANGUAGES.filter(([id]) => engine.languages.includes(id)).map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select></span></div>
-        <textarea id="script" value={script} readOnly={busy || !!job} onChange={(e) => write(e.target.value)} placeholder={`Write what ${voice.name} should say. Start a new line for a longer pause.`} aria-describedby="count" />
-        <p id="count" className={over ? "bad" : ""}>{over || `${n.toLocaleString()} of ${plan.chars_per_script.toLocaleString()} characters${n ? `, about ${Math.max(1, Math.round(n / 14))} seconds` : ""}`}</p>
-      </div>
-      <div className="go">
-        {job && !busy
-          ? <><button className="btn" onClick={() => run(job)}>Carry on</button><button className="btn plain" onClick={drop}>Discard</button></>
-          : <button className="btn" disabled={busy || !n || !!over} onClick={() => run(null)}>{busy ? step.text : "Generate voiceover"}</button>}
-        {busy && <progress max="1" value={step.at} aria-label="Progress" />}
-        <p role="status" className="bad">{msg}{job && !busy && job.clips.length > 0 && ` ${job.clips.length} of ${job.parts.length} parts are finished and kept while this page is open.`}</p>
-      </div>
-      {result && (
-        <section className="result" ref={done} aria-label="Your voiceover">
-          <h2>{result.title}</h2>
-          <Player key={result.id} load={async () => result.mp3} seconds={result.seconds} title="voiceover" wave={result.wave} />
-          <div className="row"><button className="btn lime" onClick={() => saveFile(result.mp3, fileName(result.title, "mp3"))}><Down />Download MP3</button><button className="btn ghost" onClick={() => saveFile(result.wav, fileName(result.title, "wav"))}><Down />WAV</button><span role="status">{result.saved ? "Saved to your library" : "Not saved to your library. Download it before you leave."}</span></div>
-        </section>
-      )}
+        <textarea ref={box} id="script" aria-label="Script" aria-describedby="count" value={script} readOnly={held} placeholder={`Write what ${voice.name} should say…`} onChange={(e) => { setScript(e.target.value); setLast(null); setMsg(""); }} onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); go(); } }} />
+        {!script && <div className="starters"><p>Or start from an example</p><ul>{STARTERS.map(([Icon, name, text]) => <li key={name}><button onClick={() => { put(text); box.current.focus(); }}><Icon /><span>{name}</span></button></li>)}</ul></div>}
+        <p id="count" className={over ? "count bad" : "count"}>{over || (n ? <><b>{n.toLocaleString()}</b> of {plan.chars_per_script.toLocaleString()} characters, about <b>{clock(Math.max(1, Math.round(n / 14)))}</b></> : "New line, longer pause")}</p>
+      </section>
+
+      <aside className="desk">
+        <div className="picks">
+          <button className="pick" disabled={held} onClick={() => setSheet("voice")}><Mark voice={voice} /><span><small>Voice</small><b>{voice.name}</b></span><Open /></button>
+          <button className="pick" disabled={held} onClick={() => setSheet("language")}><i className="pick-ico"><Globe /></i><span><small>Language</small><b>{languageName(language)}</b></span><Open /></button>
+        </div>
+        {(msg || (job && !busy)) && <p role="alert" className="note">{msg}{job && !busy && job.clips.length > 0 && ` ${job.clips.length} of ${job.parts.length} parts are done and kept while this page is open.`}</p>}
+        {busy ? (
+          <div className="making" role="status"><Bloom /><div><b>{step.text}</b><span className="ticks" aria-hidden="true">{Array.from({ length: Math.min(step.of || 1, 40) }, (_, i) => <i key={i} className={i < step.done ? "done" : i === step.done ? "now" : ""} />)}</span><small>You can look around. This keeps going.</small></div></div>
+        ) : job ? (
+          <div className="row"><button className="btn go" onClick={() => make(job)}>Carry on</button><button className="btn plain" onClick={drop}>Discard</button></div>
+        ) : <button className="btn go" disabled={!n || !!over} onClick={go}><Spark />Generate voiceover</button>}
+        {over && <Link className="over" href="/studio/account?plan=1">Get a bigger plan<Next /></Link>}
+        {voiceovers.length > 0 && (
+          <section className="recent"><header><h2>Recent</h2><Link href="/studio/library">See all</Link></header>
+            <ul>{voiceovers.slice(0, 5).map((o) => { const v = voices.find((x) => x.id === o.voice_id); return (
+              <li key={o.id}><button onClick={() => play({ id: o.id, title: o.title, sub: `${v?.name || "Deleted voice"}, ${languageName(o.language)}`, voice: v, seconds: o.seconds, load: () => voiceoverAudio(o) })}><i className="mini"><Play /></i><span><b>{o.title}</b><small>{v?.name || "Deleted voice"}</small></span><time>{clock(o.seconds)}</time></button></li>); })}</ul>
+          </section>
+        )}
+      </aside>
+
+      <Sheet open={sheet === "voice"} title="Choose a voice" onClose={() => setSheet("")}>
+        <ul className="choices">{voices.map((v) => (
+          <li key={v.id} className={v.id === voice.id ? "on" : ""}>
+            <button className="choice" onClick={() => { setVoiceId(v.id); setSheet(""); }}><Mark voice={v} /><span><b>{v.name}</b><small>Added {new Date(v.created_at).toLocaleDateString(undefined, { dateStyle: "medium" })}</small></span>{v.id === voice.id && <Tick />}</button>
+            <button className="ib" aria-label={`Play ${v.name}'s recording`} onClick={() => { setSheet(""); play({ id: `s-${v.id}`, title: v.name, sub: "Original recording", voice: v, sample: true, load: () => voiceSample(v) }); }}><Play /></button>
+          </li>))}
+        </ul>
+        {voices.length < plan.max_voices ? <button className="btn plain wide" onClick={() => router.push("/studio/voices?add=1")}><Plus />Add a voice</button> : <Link className="btn plain wide" href="/studio/account?plan=1">Get more voices</Link>}
+      </Sheet>
+      <Languages open={sheet === "language"} onClose={() => setSheet("")} ids={engine.languages} now={language} pick={(id) => { setLanguage(id); setSheet(""); }} />
+    </div>
+  );
+}
+
+function Languages({ open, onClose, ids, now, pick }) {
+  const [q, setQ] = useState("");
+  useEffect(() => { if (open) setQ(""); }, [open]);
+  const shown = LANGUAGES.filter(([id, l]) => ids.includes(id) && l.toLowerCase().includes(q.trim().toLowerCase()));
+  return (
+    <Sheet open={open} title="Script language" onClose={onClose}>
+      <label className="find"><Find /><input type="search" placeholder="Search languages" aria-label="Search languages" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+      <ul className="langs-pick">{shown.map(([id, l]) => <li key={id}><button aria-pressed={id === now} onClick={() => pick(id)}><i>{id}</i>{l}{id === now && <Tick />}</button></li>)}</ul>
+      {!shown.length && <p className="quiet-line">No language matches “{q}”.</p>}
+    </Sheet>
+  );
+}
+
+function Welcome() {
+  return (
+    <div className="welcome">
+      <Bloom />
+      <h1>Make a voice that sounds like you</h1>
+      <ol><li><Mic /><span><b>Read for 30 seconds</b>The words are on screen.</span></li><li><Shield /><span><b>Agree out loud</b>Your consent is part of the recording.</span></li><li><Spark /><span><b>Type anything</b>Get it back in your voice.</span></li></ol>
+      <Link href="/studio/voices?add=1" className="btn go"><Mic />Record my voice</Link>
     </div>
   );
 }
