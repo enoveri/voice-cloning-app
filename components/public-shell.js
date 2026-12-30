@@ -5,7 +5,7 @@ export function PublicHeader({ dark }) {
   return (
     <header className={dark ? "top on-blue" : "top"}>
       <Brand />
-      <nav aria-label="Main"><Link href="/#how">How it works</Link><Link href="/#consent">Consent</Link><Link href="/#plans">Plans</Link></nav>
+      <nav aria-label="Main"><Link href="/#how">How it works</Link><Link href="/#studio">Production studio</Link><Link href="/#consent">Consent</Link><Link href="/#plans">Plans</Link></nav>
       <div className="top-actions"><Link href="/sign-in" className="quiet">Sign in</Link><Link href="/sign-in?new=1" className={dark ? "btn lime small" : "btn small"}>Start free</Link></div>
     </header>
   );

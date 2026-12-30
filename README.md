@@ -40,3 +40,13 @@ Add a speech provider key, email sending through your own domain, the ioTec secr
 ## Admin panel
 
 `/studio/admin` shows accounts, payments, plans and a history of admin changes. Admins are listed in `private.admins`, which the API can't reach, and every `admin_*` function checks that list itself. It never returns scripts or audio. To add an admin, see the note at the top of `supabase/migrations/20261225183000_admin.sql`.
+
+## Production studio
+
+`/studio/projects` is a cloud-saved, account-private workspace for producing a full podcast, course, campaign, story or localization job. Choose a template or start blank; edit, reorder and save up to 24 scenes. Each scene has its own consented voice, language, speech model and pause. Rendering uses the existing server-enforced plan limits and provider disclosure. If the scene changes, its old take becomes stale rather than silently being reused. Matching existing audio from the library can also be attached manually.
+
+After every scene has a current saved take, export the joined audio (MP3 or WAV) or scene-level SRT captions. The plain text script can be exported at any time. Assembly happens on the user's device; complete audio projects are limited to 20 minutes per export to keep mobile memory usage reasonable. Captions use scene timing, not word-level alignment. Deleting a project leaves its existing voiceovers in the library; closing an account removes saved projects through the profile's cascading deletion.
+
+Apply `supabase/migrations/20261230210000_production_projects.sql` before publishing. The project table explicitly denies anonymous access and uses owner-only read/write/delete policies. Revision checks prevent overwriting stale changes from another device.
+
+Run production workflow unit tests with `node --test tests/production.test.mjs`.

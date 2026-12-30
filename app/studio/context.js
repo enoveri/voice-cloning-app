@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { db, failVoiceover, loadAccount, saveVoiceover, startVoiceover, voiceSample } from "@/lib/cloud";
+import { db, attachProjectTake, failVoiceover, loadAccount, saveVoiceover, startVoiceover, voiceSample } from "@/lib/cloud";
 import { allowed, loadModels } from "@/lib/engines";
 import { encode, join, printOf, toMp3 } from "@/lib/audio";
 import { languageName } from "@/lib/config";
@@ -71,6 +71,7 @@ function useMaker({ data, refresh, play }) {
   const [job, setJob] = useState(null);
   const [msg, setMsg] = useState("");
   const [swap, setSwap] = useState(false);
+  const [productionVersion, setProductionVersion] = useState(0);
   const running = useRef(false);
   useEffect(() => {
     if (!step) return;
@@ -88,11 +89,11 @@ function useMaker({ data, refresh, play }) {
         setStep({ text: "Getting ready", at: 0 });
         const parts = split(ask.script, ask.model.maxChars);
         const row = await startVoiceover(ask.voice.id, ask.script, ask.language);
-        j = { row, engine: ask.model, parts, clips: [], voice: ask.voice, seed: 1 + Math.floor(Math.random() * 1e6) };
+        j = { row, engine: ask.model, parts, clips: [], voice: ask.voice, production: ask.production, seed: 1 + Math.floor(Math.random() * 1e6) };
         setJob(j);
       } else if (other && other.id !== j.engine.id) {
         // A different model reads the whole script again, so the voice doesn't change halfway.
-        j = { ...j, engine: other, parts: split(j.row.script, other.maxChars), clips: [] };
+        j = { ...j, engine: other, production: undefined, parts: split(j.row.script, other.maxChars), clips: [] };
         setJob(j);
       }
       const { row, parts, clips } = j;
@@ -111,9 +112,16 @@ function useMaker({ data, refresh, play }) {
       let saved = true;
       try { await saveVoiceover(row, mp3, seconds); } catch { saved = false; }
       play({ id: row.id, title: row.title, sub: `${j.voice.name}, ${languageName(row.language)}`, voice: j.voice, seconds, load: async () => mp3, wav: async () => encode(samples, rate, "voiceover.wav"), wave: printOf(samples, 120), saved, fresh: true });
+      if (j.production && saved) {
+        try {
+          const attached = await attachProjectTake(j.production, row.id);
+          if (!attached) setMsg("Audio saved to Library. The project scene was changed, so it was not attached.");
+          setProductionVersion(v => v + 1);
+        } catch { setMsg("Audio saved to Library, but could not be attached to its project. You can attach it from the project."); }
+      }
       setJob(null);
     } catch (e) { setMsg(e.message); setSwap(!!e.swap); } finally { running.current = false; setStep(null); refresh(); }
   }
   async function drop() { const id = job.row.id; setJob(null); setMsg(""); await failVoiceover(id).catch(() => {}); refresh(); }
-  return { step, job, msg, setMsg, swap, make, drop };
+  return { step, job, msg, setMsg, swap, make, drop, productionVersion };
 }

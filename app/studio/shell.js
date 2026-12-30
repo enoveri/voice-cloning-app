@@ -3,11 +3,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Brand } from "@/components/brand";
 import { InstallBar } from "@/components/install";
-import { Pen, Person, Shelf, Shield, Sound, Tick } from "@/components/icons";
+import { File, Pen, Person, Shelf, Shield, Sound, Tick } from "@/components/icons";
 import { useStudio } from "./context";
 import Deck from "./deck";
 
-const TABS = [["/studio", "Create", Pen], ["/studio/voices", "Voices", Sound], ["/studio/library", "Library", Shelf], ["/studio/account", "Account", Person]];
+const TABS = [["/studio", "Create", Pen], ["/studio/projects", "Projects", File], ["/studio/voices", "Voices", Sound], ["/studio/library", "Library", Shelf], ["/studio/account", "Account", Person]];
 const ADMIN = ["/studio/admin", "Admin", Shield];
 const short = (n) => (n >= 1000 ? `${Math.floor(n / 100) / 10}k` : String(n));
 export default function Shell({ children }) {

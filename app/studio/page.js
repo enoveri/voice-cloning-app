@@ -60,6 +60,7 @@ export default function Create() {
         </div>
         <textarea ref={box} id="script" aria-label="Script" aria-describedby="count" value={script} readOnly={held} placeholder={`Write what ${voice.name} should say…`} onChange={(e) => { setScript(e.target.value); setLast(null); setMsg(""); }} onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); go(); } }} />
         {!script && <div className="starters"><p>Or start from an example</p><ul>{STARTERS.map(([Icon, name, text]) => <li key={name}><button onClick={() => { put(text); box.current.focus(); }}><Icon /><span>{name}</span></button></li>)}</ul></div>}
+        <div className="prod-quick"><Link href="/studio/projects"><File/> Need multiple voices or scenes? Open Projects <Next/></Link></div>
         <p id="count" className={over ? "count bad" : "count"}>{over || (n ? <><b>{n.toLocaleString()}</b> of {plan.chars_per_script.toLocaleString()} characters, about <b>{clock(Math.max(1, Math.round(n / 14)))}</b></> : "New line, longer pause")}</p>
       </section>
 
@@ -123,6 +124,7 @@ function Welcome() {
       <h1>Make a voice that sounds like you</h1>
       <ol><li><Mic /><span><b>Read for 30 seconds</b>The words are on screen.</span></li><li><Shield /><span><b>Agree out loud</b>Your consent is part of the recording.</span></li><li><Spark /><span><b>Type anything</b>Get it back in your voice.</span></li></ol>
       <Link href="/studio/voices?add=1" className="btn go"><Mic />Record my voice</Link>
+      <Link href="/studio/projects" className="btn plain">Plan a project first<Next/></Link>
       <p className="agree">Signed in as <strong>{email}</strong>. Recorded a voice before? It&apos;s in the account you used then. <a href="/studio/account">Switch account</a></p>
       <p className="agree">By using Vetella Voice you agree to the <a href="/terms">terms</a> and <a href="/privacy">privacy notice</a>, and confirm you are 18 or older.</p>
     </div>
