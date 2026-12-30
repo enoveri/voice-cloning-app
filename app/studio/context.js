@@ -71,7 +71,7 @@ function useMaker({ data, refresh, play }) {
   const [job, setJob] = useState(null);
   const [msg, setMsg] = useState("");
   const [swap, setSwap] = useState(false);
-  const [productionVersion, setProductionVersion] = useState(0);
+  const [productionResult, setProductionResult] = useState(null);
   const running = useRef(false);
   useEffect(() => {
     if (!step) return;
@@ -109,19 +109,21 @@ function useMaker({ data, refresh, play }) {
       setStep({ text: "Finishing the audio", at: 0.97, done: parts.length, of: parts.length });
       const { samples, rate, seconds } = await join(clips, parts.map((p) => p.pause));
       const mp3 = await toMp3(samples, rate);
-      let saved = true;
-      try { await saveVoiceover(row, mp3, seconds); } catch { saved = false; }
-      play({ id: row.id, title: row.title, sub: `${j.voice.name}, ${languageName(row.language)}`, voice: j.voice, seconds, load: async () => mp3, wav: async () => encode(samples, rate, "voiceover.wav"), wave: printOf(samples, 120), saved, fresh: true });
+      let saved = true, finished, linked = null;
+      try { finished = await saveVoiceover(row, mp3, seconds); } catch { saved = false; }
+      if (!saved || !j.production?.batch) play({ id: row.id, title: row.title, sub: `${j.voice.name}, ${languageName(row.language)}`, voice: j.voice, seconds, load: async () => mp3, wav: async () => encode(samples, rate, "voiceover.wav"), wave: printOf(samples, 120), saved, fresh: true });
       if (j.production && saved) {
         try {
           const attached = await attachProjectTake(j.production, row.id);
           if (!attached) setMsg("Audio saved to Library. The project scene was changed, so it was not attached.");
-          setProductionVersion(v => v + 1);
+          if (attached) { linked = { project: attached, take: finished }; setProductionResult(linked); }
         } catch { setMsg("Audio saved to Library, but could not be attached to its project. You can attach it from the project."); }
       }
+      if (!saved && j.production) setMsg("Save failed. Download your audio now. The queue has stopped.");
       setJob(null);
+      return linked;
     } catch (e) { setMsg(e.message); setSwap(!!e.swap); } finally { running.current = false; setStep(null); refresh(); }
   }
   async function drop() { const id = job.row.id; setJob(null); setMsg(""); await failVoiceover(id).catch(() => {}); refresh(); }
-  return { step, job, msg, setMsg, swap, make, drop, productionVersion };
+  return { step, job, msg, setMsg, swap, make, drop, productionResult };
 }

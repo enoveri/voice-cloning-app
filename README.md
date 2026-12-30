@@ -50,3 +50,11 @@ After every scene has a current saved take, export the joined audio (MP3 or WAV)
 Apply `supabase/migrations/20261230210000_production_projects.sql` before publishing. The project table explicitly denies anonymous access and uses owner-only read/write/delete policies. Revision checks prevent overwriting stale changes from another device.
 
 Run production workflow unit tests with `node --test tests/production.test.mjs`.
+
+### Working with a full script
+
+Use **Import script** in Projects to paste text or select a plain text file. In Dialogue mode, put each turn on its own line, for example `Host: Welcome.` and `Guest: Thank you.` Assign one recorded voice per speaker. Narration mode treats each line as prose. Both modes split overlong lines within plan limits and reject imports above 24 scenes without truncating them.
+
+Projects save after a pause in editing. Wait for the saved confirmation before leaving. Duplicate a saved production to make another edition. The pronunciation guide expands case-sensitive whole terms in the speech request and library script, keeping original project captions and transcript spelling. The review panel shows the required characters, provider disclosures and remaining daily renders. Render remaining skips ready scenes, respects the existing account limits and stops if a scene fails. Keep the tab open. If interrupted, return to the saved project to review unfinished scenes.
+
+Choose a volume adjustment for each scene and preview the full mix before downloading. Volume adjustments apply only to the combined file, and positive gain is limited by the available peak headroom. No regeneration is needed for volume, reordering or pauses. SRT exports use scene lengths and pauses, without word alignment. Localization requires translated text supplied by the creator.
