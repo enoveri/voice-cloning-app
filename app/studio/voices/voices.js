@@ -37,6 +37,7 @@ export default function Voices({ adding }) {
       {msg && !more && <p role="alert" className="note">{msg}</p>}
       {draft && !full && <section className="found"><h2>You have an unsaved recording</h2><p>“{draft.title}” was recorded {new Date(draft.at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} but never reached your account.</p><div className="row"><button className="btn small" onClick={() => { setFrom(draft); setOpen(true); }}>Finish saving</button><button className="btn small plain" onClick={() => { dropDraft(userId); setDraft(null); }}>Throw away</button></div></section>}
       {old.length > 0 && !full && <section className="found"><h2>Found on this device</h2><p>You made {old.length === 1 ? "this voice" : "these voices"} in the test version. Save your own to your account to keep using it.</p>{old.map((o) => <div className="row" key={o.id}><strong>{o.name}</strong><button className="btn small" disabled={!!busy} onClick={() => bring(o)}>{busy === o.id ? "Saving…" : "Save to account"}</button></div>)}</section>}
+      <div className="casting-link"><Link className="btn plain small" href="/studio/casting"><Mic/>Voice casting</Link><p>Find a narrator or list your own voice for paid briefs.</p></div>
       <ul className="cast-list">
         {voices.map((v) => (
           <li key={v.id}>

@@ -10,7 +10,7 @@ import { Bin, Book, Clock, Down, Megaphone, Mic, Pen, Person, Play, Shield, Spar
 const WAVE = Array.from({ length: 72 }, (_, i) => 12 + 74 * Math.abs(Math.sin(i * 0.42) * Math.sin(i * 0.11 + 0.6)) + 10 * Math.abs(Math.sin(i * 2.3)));
 const ROWS = [
   ["Cloned voices", "2", "10", "50"], ["Characters a month", "10,000", "100,000", "500,000"], ["Characters per script", "1,000", "5,000", "10,000"],
-  ["Voiceovers a day", "5", "50", "200"], ["MP3 and WAV downloads", "Yes", "Yes", "Yes"], ["Production projects", "Yes", "Yes", "Yes"],
+  ["Voiceovers a day", "5", "50", "200"], ["MP3 and WAV downloads", "Yes", "Yes", "Yes"], ["Production projects", "Yes", "Yes", "Yes"], ["Project script API", "—", "—", "Yes"],
 ];
 const FAQ = [
   ["Can I use the voiceovers in my videos?", "Yes. Download the MP3 or WAV and add it to any video editor. When a cloned voice could mislead people, tell them it is AI-generated. Many platforms and ad policies ask for this."],
@@ -61,8 +61,8 @@ export default function Home() {
       </section>
 
       <section className="production-marketing" id="studio">
-        <div className="production-intro"><div><h2>Go beyond the voiceover.</h2><p>Paste a conversation and assign voices by speaker. Render the scenes that changed, adjust the mix and listen before you download.</p><Link href="/studio/projects" className="btn lime"><Spark />Open production studio</Link></div><div className="production-illustration" aria-label="Illustrative project editor showing three scenes"><div className="prod-illus-head"><span>Campaign launch</span><small>Production overview</small></div>{[["01","Opening hook","English"],["02","Product story","Swahili"],["03","Call to action","English"]].map(([n,t,l],i)=><div className="prod-illus-scene" key={n}><b>{n}</b><span>{t}<small>{l}</small></span><span className="prod-illus-wave">{WAVE.slice(i*10,i*10+20).map((h,j)=><i key={j} style={{height:h+"%"}}/>)}</span></div>)}<div className="prod-illus-foot"><Down/>Export MP3 · WAV · SRT</div></div></div>
-        <div className="production-usecases">{[[Megaphone,"Marketing & brands","Produce campaign voiceovers, product demos and announcements."],[Book,"Educators & trainers","Turn lesson scripts into narration and export them by chapter."],[Mic,"Podcasts & stories","Cast multiple consented voices and assemble scenes into finished audio."],[Text,"Localization","Bring your translated scripts and choose a language for each scene."]].map(([Icon,t,d])=><article key={t}><Icon/><h3>{t}</h3><p>{d}</p></article>)}</div>
+        <div className="production-intro"><div><h2>Go beyond the voiceover.</h2><p>Draft a script, direct multiple speakers and record in your own accent. Turn the mix into a captioned video or create a version in another language.</p><Link href="/studio/projects" className="btn lime"><Spark />Open production studio</Link></div><div className="production-illustration" aria-label="Illustrative project editor showing three scenes"><div className="prod-illus-head"><span>Campaign launch</span><small>Production overview</small></div>{[["01","Opening hook","English"],["02","Product story","Swahili"],["03","Call to action","English"]].map(([n,t,l],i)=><div className="prod-illus-scene" key={n}><b>{n}</b><span>{t}<small>{l}</small></span><span className="prod-illus-wave">{WAVE.slice(i*10,i*10+20).map((h,j)=><i key={j} style={{height:h+"%"}}/>)}</span></div>)}<div className="prod-illus-foot"><Down/>Export audio · captions · video</div></div></div>
+        <div className="production-usecases">{[[Megaphone,"Marketing & brands","Produce campaign voiceovers, product demos and announcements."],[Book,"Educators & trainers","Turn lesson scripts into narration and export them by chapter."],[Mic,"Podcasts & stories","Cast multiple consented voices and assemble scenes into finished audio."],[Text,"Localization","Review translations line by line and record a local version in your own voice."]].map(([Icon,t,d])=><article key={t}><Icon/><h3>{t}</h3><p>{d}</p></article>)}</div>
       </section>
       <section className="langs">
         <Languages />
@@ -84,7 +84,7 @@ export default function Home() {
         <div className="table-wrap" tabIndex="0" role="region" aria-label="Plans compared">
           <table>
             <thead><tr><td /><th scope="col">Free<small>Open now</small></th><th scope="col">Creator<small>UGX 50,000 for 30 days</small></th><th scope="col">Business<small>UGX 200,000 for 30 days</small></th></tr></thead>
-            <tbody>{ROWS.map(([k, ...v], r) => { const Icon = [Mic, Text, Pen, Spark, Down, Book][r]; return <tr key={k}><th scope="row"><span><Icon />{k}</span></th>{v.map((x, i) => <td key={i}>{x}</td>)}</tr>; })}</tbody>
+            <tbody>{ROWS.map(([k, ...v], r) => { const Icon = [Mic, Text, Pen, Spark, Down, Book, Shield][r]; return <tr key={k}><th scope="row"><span><Icon />{k}</span></th>{v.map((x, i) => <td key={i}>{x}</td>)}</tr>; })}</tbody>
           </table>
         </div>
         <div className="plans-end"><Link href="/sign-in?new=1" className="btn">Start free</Link><p>Upgrade from your account with MTN or Airtel Money. Plans don&apos;t renew by themselves.</p></div>

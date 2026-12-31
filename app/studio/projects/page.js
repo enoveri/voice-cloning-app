@@ -53,6 +53,10 @@ import { renderPlan, mixLevels } from "@/lib/production-tools.mjs";
 import Pronunciation from "./pronunciation";
 import ImportScript from "./import-script";
 import { Sheet } from "@/components/sheet";
+import { Writer, Localize } from "./creative";
+import Delivery from "./delivery";
+import Video from "./video";
+import Narration from "./narration";
 const ICONS = [File, Mic, Book, Megaphone, Screen, Globe];
 const kindName = (kind) =>
   TEMPLATES.find((t) => t.id === kind)?.name || "Project";
@@ -76,6 +80,7 @@ export default function Projects() {
     play,
     say,
     productionResult,
+    refresh,
     setTrack,
   } = useStudio();
   const [projects, setProjects] = useState([]),
@@ -87,6 +92,9 @@ export default function Projects() {
     [error, setError] = useState(""),
     [exporting, setExporting] = useState(""),
     [search, setSearch] = useState("");
+  const [modal, show] = useState(""),
+    [video, film] = useState(null),
+    [mic, record] = useState(null);
   const [guide, setGuide] = useState(false);
   const [importing, setImporting] = useState(false),
     [review, setReview] = useState(null),
@@ -228,6 +236,7 @@ export default function Projects() {
     try {
       const p = await createProject(source || fromTemplate(kind, defaults()));
       setImporting(false);
+      show("");
       setProjects((all) => [p, ...all]);
       setDraft(p);
       if (!source?.scenes.some((s) => s.take)) setTakes(new Map());
@@ -431,6 +440,8 @@ export default function Projects() {
         );
         return;
       }
+      if (format === "video" && stats.seconds > 180)
+        throw Error("Split your video into sections under three minutes.");
       if (stats.seconds > MAX_EXPORT_SECONDS)
         throw Error(
           "For reliable mobile exports, split projects longer than 20 minutes into smaller projects.",
@@ -445,6 +456,21 @@ export default function Projects() {
         decoded.rate,
         p.scenes.map((s) => s.pause),
       );
+      if (format === "video") {
+        setTrack(null);
+        film({
+          title: p.title,
+          samples,
+          rate,
+          seconds,
+          scenes: p.scenes.map((s, i) => ({
+            script: s.script,
+            pause: s.pause,
+            seconds: decoded.parts[i].length / rate,
+          })),
+        });
+        return;
+      }
       if (format === "listen") {
         const audio = await toMp3(samples, rate);
         play({
@@ -480,13 +506,28 @@ export default function Projects() {
   if (!draft)
     return (
       <div className="production">
-        <header className="prod-hero">
+        <header className="prod-hero vv-hero">
+          <div className="vv-wave" aria-hidden>
+            {Array.from({ length: 54 }, (_, i) => (
+              <i
+                key={i}
+                style={{
+                  height:
+                    10 +
+                    75 *
+                      Math.sin(i / 17) ** 2 *
+                      (0.4 + 0.6 * Math.cos(i * 4) ** 2) +
+                    "%",
+                }}
+              />
+            ))}
+          </div>
           <div>
             <p className="prod-kicker">VETELLA VOICE STUDIO</p>
             <h1>Productions</h1>
             <p>
-              Paste a script, assign voices to speakers and mix the scenes into
-              one recording.
+              Write, direct and record your story. Make a version for each
+              audience, from audio to captioned video.
             </p>
           </div>
           <div className="row">
@@ -504,13 +545,26 @@ export default function Projects() {
             <button
               className="btn ghost"
               disabled={held}
-              onClick={() => start("custom")}
+              onClick={() => {
+                setError("");
+                show("write");
+              }}
             >
-              <Plus />
-              Blank project
+              <Spark />
+              Script writer
             </button>
           </div>
         </header>
+        {modal === "write" && (
+          <Writer
+            defaults={defaults()}
+            limit={Math.min(10000, plan.chars_per_script)}
+            busy={busy}
+            error={error}
+            close={() => show("")}
+            create={(p) => start(p.kind, p)}
+          />
+        )}
         {importing && (
           <ImportScript
             close={() => setImporting(false)}
@@ -539,6 +593,14 @@ export default function Projects() {
             </Link>
           </div>
         )}
+        <Link className="vv-talent" href="/studio/casting">
+          <Mic />
+          <span>
+            <b>Voice casting</b>
+            <small>Find a native speaker or offer your voice</small>
+          </span>
+          <Next />
+        </Link>
         <section className="prod-section prod-presets">
           <div className="prod-section-head">
             <h2>Start with a workflow</h2>
@@ -721,6 +783,72 @@ export default function Projects() {
             Reload saved project
           </button>
         </p>
+      )}
+      <nav className="vv-tools" aria-label="Production tools">
+        <button
+          disabled={held || dirty || saving}
+          onClick={() => {
+            setError("");
+            show("local");
+          }}
+        >
+          <Globe />
+          Localize
+        </button>
+        <button disabled={held || dirty || saving} onClick={() => show("api")}>
+          <Shield />
+          Project API
+        </button>
+        <a href="#exports">
+          <Down />
+          Export
+        </a>
+      </nav>
+      {modal === "local" && (
+        <Localize
+          project={draft}
+          models={selectable}
+          limit={Math.min(10000, plan.chars_per_script)}
+          close={() => show("")}
+          busy={busy}
+          error={error}
+          create={(p) => start(p.kind, p)}
+        />
+      )}
+      {modal === "api" && (
+        <Delivery project={draft} plan={plan} close={() => show("")} />
+      )}
+      {video && <Video mix={video} close={() => film(null)} />}
+      {mic && (
+        <Narration
+          {...mic}
+          close={() => record(null)}
+          refresh={refresh}
+          save={async (t) => {
+            const scene = { ...mic.scene, model_id: "manual" };
+            await persist(
+              {
+                ...draft,
+                scenes: draft.scenes.map((s) =>
+                  s.id === scene.id
+                    ? {
+                        ...scene,
+                        take: {
+                          id: t.id,
+                          identity: sceneIdentity(scene),
+                          source: "narration",
+                        },
+                      }
+                    : s,
+                ),
+              },
+              true,
+            );
+            setTakes((old) => new Map([...old, [t.id, t]]));
+            record(null);
+            say("Narration saved");
+          }}
+        />
       )}
       <div className="prod-session">
         <div className="prod-mixhead">
@@ -1008,21 +1136,22 @@ export default function Projects() {
                       value={s.language}
                       disabled={held}
                       onChange={(e) =>
-                        change(s.id, { language: e.target.value })
+                        change(s.id, {
+                          language: e.target.value,
+                          model_id: engine?.languages.includes(e.target.value)
+                            ? s.model_id
+                            : selectable.find((m) =>
+                                m.languages.includes(e.target.value),
+                              )?.id || "manual",
+                        })
                       }
                     >
                       {LANGUAGES.map(([id, n]) => (
-                        <option
-                          key={id}
-                          value={id}
-                          disabled={
-                            !selectable.some((m) => m.languages.includes(id))
-                          }
-                        >
+                        <option key={id} value={id}>
                           {n}
                           {selectable.some((m) => m.languages.includes(id))
                             ? ""
-                            : " · unavailable"}
+                            : " · record"}
                         </option>
                       ))}
                     </select>
@@ -1036,11 +1165,16 @@ export default function Projects() {
                         change(s.id, { model_id: e.target.value })
                       }
                     >
-                      {!engine && (
+                      <option value="manual">Record yourself</option>
+                      {!engine && s.model_id !== "manual" && (
                         <option value={s.model_id}>Unavailable model</option>
                       )}
                       {selectable.map((m) => (
-                        <option key={m.id} value={m.id}>
+                        <option
+                          key={m.id}
+                          value={m.id}
+                          disabled={!m.languages.includes(s.language)}
+                        >
                           {m.name}
                           {m.languages.includes(s.language)
                             ? ""
@@ -1102,27 +1236,61 @@ export default function Projects() {
                       Choose a model that speaks {languageName(s.language)}
                     </span>
                   )}
+                  {s.model_id === "manual" && !good && (
+                    <span>
+                      {speaker?.relationship === "self"
+                        ? "Record your own narration for this scene."
+                        : "Choose your own saved voice to record this scene."}
+                    </span>
+                  )}
+                  {s.take?.source === "narration" && good && (
+                    <span>Original narration</span>
+                  )}
                   {s.take?.source === "library" && good && (
                     <span>Library take · original model not recorded</span>
                   )}
                 </div>
                 <div className="prod-scene-actions">
                   <div className="row">
-                    <button
-                      className="btn small"
-                      disabled={
-                        held ||
-                        saving ||
-                        !speaker ||
-                        !engine?.languages.includes(s.language) ||
-                        !s.script.trim() ||
-                        spokenText(s).length > plan.chars_per_script
-                      }
-                      onClick={() => prepare(s)}
-                    >
-                      {good ? <Redo /> : <Spark />}
-                      {good ? "Render again" : "Render"}
-                    </button>
+                    {speaker?.relationship === "self" && (
+                      <button
+                        className={
+                          "btn small " +
+                          (s.model_id === "manual" ? "" : "plain")
+                        }
+                        disabled={
+                          held ||
+                          dirty ||
+                          saving ||
+                          !s.script.trim() ||
+                          spokenText(s).length > plan.chars_per_script
+                        }
+                        onClick={() => {
+                          setTrack(null);
+                          record({ scene: s, speaker });
+                        }}
+                      >
+                        <Mic />
+                        Record line
+                      </button>
+                    )}
+                    {s.model_id !== "manual" && (
+                      <button
+                        className="btn small"
+                        disabled={
+                          held ||
+                          saving ||
+                          !speaker ||
+                          !engine?.languages.includes(s.language) ||
+                          !s.script.trim() ||
+                          spokenText(s).length > plan.chars_per_script
+                        }
+                        onClick={() => prepare(s)}
+                      >
+                        {good ? <Redo /> : <Spark />}
+                        {good ? "Render again" : "Render"}
+                      </button>
+                    )}
                     {good && (
                       <>
                         <button
@@ -1249,6 +1417,14 @@ export default function Projects() {
                 ? "All scenes are ready"
                 : `${stats.ready} of ${draft.scenes.length} scenes ready`}
             </small>
+            <button
+              className="btn plain wide"
+              disabled={held || !complete}
+              onClick={() => bundle("video")}
+            >
+              <Screen />
+              {exporting === "video" ? "Preparing…" : "Captioned video"}
+            </button>
             <button
               className="btn lime wide"
               disabled={held || !complete}

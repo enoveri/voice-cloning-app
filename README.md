@@ -58,3 +58,23 @@ Use **Import script** in Projects to paste text or select a plain text file. In 
 Projects save after a pause in editing. Wait for the saved confirmation before leaving. Duplicate a saved production to make another edition. The pronunciation guide expands case-sensitive whole terms in the speech request and library script, keeping original project captions and transcript spelling. The review panel shows the required characters, provider disclosures and remaining daily renders. Render remaining skips ready scenes, respects the existing account limits and stops if a scene fails. Keep the tab open. If interrupted, return to the saved project to review unfinished scenes.
 
 Choose a volume adjustment for each scene and preview the full mix before downloading. Volume adjustments apply only to the combined file, and positive gain is limited by the available peak headroom. No regeneration is needed for volume, reordering or pauses. SRT exports use scene lengths and pauses, without word alignment. Localization requires translated text supplied by the creator.
+
+## Creator workflows
+
+The project editor includes a script writer, language copies, direct microphone takes and captioned videos. The writer uses the browser LanguageModel API when available. Translation uses the browser Translator API and skips lines the creator has already written. Model availability depends on browser, device and language pair. The outline and manual editor work without either API. Localized projects preserve speaker choices and mix levels, discard old takes and require fresh review. Microphone takes use the existing voiceover allowance and are saved to the private Library.
+
+Video export dynamically loads MediaBunny and uses WebCodecs with a 24 fps timeline. The browser selects MP4 with AVC/AAC when supported or WebM with VP8/Opus. The maximum duration is three minutes. Uploaded visuals stay in the browser. The new soundtrack replaces the source audio. Captions are spaced proportionally within each scene. This workflow requires a script and finished takes and does not extract speech or match lips.
+
+## Casting and Business delivery
+
+Apply the production projects and casting and delivery migrations before rollout. The voice_tools schema is private. Its tables deliberately have no client policies. Signed-in members use voice_cast to publish their own ready voice profiles and exchange briefs. A positive response indicates interest only. Audio access, licence grants, transfers and royalties are outside this workflow.
+
+Business owners can issue one read-only bearer key per project under Project API. Keep it on the server. Example request using a key stored in an environment variable
+
+```sh
+curl --fail -H "Authorization: Bearer $VETELLA_PROJECT_KEY" https://voice.vetelladata.com/api/v1/project
+```
+
+The endpoint returns title, revision, updated_at and ordered scenes with title, script, language and pause. It excludes takes and speaker identifiers. Each project allows 1,000 reads per 24-hour window. A key expires after 30 days. Replacing or revoking it invalidates the old key. A missing, revoked or expired key yields 401, quota exhaustion yields 429 and upstream failure yields 503.
+
+Run unit tests with `node --test tests/*.test.mjs` and verify a production build with `npm run build`.
