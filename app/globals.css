@@ -1,9 +1,9 @@
-/* Lime always means sound: a voice, a waveform, the action that makes or gives you audio. */
+/* Shared components and typography. The public theme is in identity.css. */
 :root {
   color-scheme: light;
   --royal:#2447cc; --deep:#16307f; --navy:#0f2146; --lime:#c9f569; --sky:#e6eeff; --paper:#f6f9ff; --white:#fff;
   --ink:#102142; --soft:#4b5b7c; --line:#d0dbee; --bad:#b3261e; --good:#1c6b3c;
-  --pad:clamp(20px,5vw,72px); --head:"Gabarito Variable",system-ui,sans-serif;
+  --pad:clamp(20px,5vw,72px); --head:"Onest Variable",system-ui,sans-serif;
 }
 *{box-sizing:border-box} html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--white);color:var(--ink);font:400 1.0625rem/1.55 "Onest Variable",system-ui,sans-serif;-webkit-font-smoothing:antialiased}

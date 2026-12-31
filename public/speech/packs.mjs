@@ -9,8 +9,8 @@ const title = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export function choices(id, lang) {
   if (id === "tiny" && lang === "lg")
     return [
-      ["F2", "F2 · Female"],
-      ["M2", "M2 · Male"],
+      ["F2", "Amina · F2"],
+      ["M2", "Kato · M2"],
     ];
   if (id === "kit" && names[lang])
     return names[lang].split(" ").map((v) => [v, title(v)]);

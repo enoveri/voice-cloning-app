@@ -1,8 +1,12 @@
 "use client";
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
+import { demos } from "@/lib/demos";
+import { Portrait, Signal } from "@/components/showcase";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+
 import {
-  Back,
+  Open,
   Chip,
   Globe,
   Sound,
@@ -95,11 +99,33 @@ function Take({ take, remove, reuse }) {
 }
 
 export default function Narrators() {
+  return (
+    <Suspense fallback={<p role="status">Opening narrators…</p>}>
+      <NarratorPage />
+    </Suspense>
+  );
+}
+function NarratorPage() {
+  const key = useSearchParams().get("preview");
+  return <Editor key={key} preview={demos.find((d) => d.id === key)} />;
+}
+function Editor({ preview }) {
   const studio = useStudio();
-  const [lang, language] = useState(studio.language === "lg" ? "lg" : "en"),
+  const [expanded, setExpanded] = useState(false);
+  const [lang, language] = useState(
+      preview
+        ? preview.lang === "Luganda"
+          ? "lg"
+          : "en"
+        : studio.language === "lg"
+          ? "lg"
+          : "en",
+    ),
     [goal, preference] = useState("light"),
-    [id, select] = useState(""),
-    [chosen, pick] = useState(""),
+    [id, select] = useState(
+      preview ? (preview.model === "Kitten" ? "kit" : "tiny") : "",
+    ),
+    [chosen, pick] = useState(preview?.id || ""),
     [speed, pace] = useState(1),
     [script, write] = useState(studio.script || ""),
     [takes, save] = useState([]),
@@ -119,6 +145,7 @@ export default function Narrators() {
   const model =
     narrators.find((m) => m.id === id && m.lang === lang) || suggested;
   const voice = model.voices.find(([key]) => key === chosen) || model.voices[0];
+  const featured = demos.find((d) => d.id === voice[0]);
   const ready =
     !model.remote &&
     files(model.id, lang, voice[0]).every((url) => saved.has(url));
@@ -135,6 +162,7 @@ export default function Narrators() {
   }
   function switchLang(l) {
     if (script === examples[lang]) write(examples[l]);
+    setExpanded(false);
     language(l);
     change("");
   }
@@ -216,19 +244,13 @@ export default function Narrators() {
   }
   return (
     <div className="production nr">
-      <div className="nr-meta">
-        <Link className="text-btn" href="/studio">
-          <Back />
-          Create
-        </Link>
-        <Link href="/studio/projects" className="text-btn">
-          Projects
-        </Link>
-      </div>
       <header className="nr-head">
         <div>
+          <small className="kicker">
+            <Sound /> Preset voices
+          </small>
           <h1>Narrator studio</h1>
-          <p>Compare free voices on the same script. No microphone needed.</p>
+          <p>Compare voices on the same script. No microphone needed.</p>
         </div>
         <div className="mode-switch" aria-label="Narration language">
           {["en", "lg"].map((l) => (
@@ -295,72 +317,91 @@ export default function Narrators() {
               </small>
             </div>
           </section>
-          <section className="nr-panel">
-            <div className="nr-meta">
-              <h2>Choose a model</h2>
-              <button
-                className="text-btn"
-                disabled={busy}
-                onClick={() => change("")}
-              >
-                <Swap />
-                Smart select
-              </button>
-            </div>
-            {lang === "en" && (
-              <div className="mode-switch">
-                {[
-                  ["light", "Save data"],
-                  ["quality", "Storytelling"],
-                ].map(([v, label]) => (
+          <section className={"nr-panel" + (expanded ? " expanded" : "")}>
+            <button
+              type="button"
+              className="nr-disclose"
+              aria-expanded={expanded}
+              aria-controls="nr-options"
+              onClick={() => setExpanded(!expanded)}
+            >
+              <Chip />
+              <span>
+                <small>Speech model</small>
+                <b>{model.name}</b>
+              </span>
+              <Open />
+            </button>
+            <div id="nr-options">
+              <div className="nr-meta">
+                <h2>Choose a model</h2>
+                <button
+                  className="text-btn"
+                  disabled={busy}
+                  onClick={() => change("")}
+                >
+                  <Swap />
+                  Smart select
+                </button>
+              </div>
+              {lang === "en" && (
+                <div className="mode-switch">
+                  {[
+                    ["light", "Save data"],
+                    ["quality", "Storytelling"],
+                  ].map(([v, label]) => (
+                    <button
+                      key={v}
+                      disabled={busy}
+                      aria-pressed={goal === v && !id}
+                      onClick={() => {
+                        preference(v);
+                        change("");
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {narrators
+                .filter((m) => m.lang === lang)
+                .map((m) => (
                   <button
-                    key={v}
+                    key={m.id}
                     disabled={busy}
-                    aria-pressed={goal === v && !id}
+                    className="nr-model"
+                    aria-pressed={m === model}
                     onClick={() => {
-                      preference(v);
-                      change("");
+                      change(m.id);
+                      setExpanded(false);
                     }}
                   >
-                    {label}
+                    <i>
+                      {m.remote ? (
+                        <Globe />
+                      ) : m.id === "kok" ? (
+                        <Chip />
+                      ) : (
+                        <Phone />
+                      )}
+                    </i>
+                    <span>
+                      <b>{m.name}</b>
+                      <small>
+                        {m.remote
+                          ? "Public demo"
+                          : stored.includes(m.id)
+                            ? "Model saved"
+                            : "Local · ~" + m.size + " MB"}{" "}
+                        · {m.voices.length}{" "}
+                        {m.voices.length === 1 ? "voice" : "voices"}
+                      </small>
+                    </span>
+                    {m === model && <Tick />}
                   </button>
                 ))}
-              </div>
-            )}
-            {narrators
-              .filter((m) => m.lang === lang)
-              .map((m) => (
-                <button
-                  key={m.id}
-                  disabled={busy}
-                  className="nr-model"
-                  aria-pressed={m === model}
-                  onClick={() => change(m.id)}
-                >
-                  <i>
-                    {m.remote ? (
-                      <Globe />
-                    ) : m.id === "kok" ? (
-                      <Chip />
-                    ) : (
-                      <Phone />
-                    )}
-                  </i>
-                  <span>
-                    <b>{m.name}</b>
-                    <small>
-                      {m.remote
-                        ? "Public demo"
-                        : stored.includes(m.id)
-                          ? "Model saved"
-                          : "Local · ~" + m.size + " MB"}{" "}
-                      · {m.voices.length}{" "}
-                      {m.voices.length === 1 ? "voice" : "voices"}
-                    </small>
-                  </span>
-                  {m === model && <Tick />}
-                </button>
-              ))}
+            </div>
           </section>
         </div>
         <div className="nr-right">
@@ -369,8 +410,20 @@ export default function Narrators() {
               <small>{id ? "SELECTED" : "RECOMMENDED"}</small>
               <Sound />
             </div>
-            <h2>{model.name}</h2>
+            <div className="nr-lead">
+              {featured ? (
+                <Portrait index={featured.photo} />
+              ) : (
+                <i>
+                  <Sound />
+                </i>
+              )}
+              <h2>{model.name}</h2>
+            </div>
             <p>{model.detail}</p>
+            {featured && (
+              <Sample key={featured.id} sample={featured} busy={busy} />
+            )}
             <label>
               Narrator
               <select
@@ -511,6 +564,44 @@ export default function Narrators() {
           Credits and licences
         </a>
       </footer>
+    </div>
+  );
+}
+
+function Sample({ sample, busy }) {
+  const track = useRef(null),
+    studio = useStudio();
+  const [on, set] = useState(false),
+    [progress, update] = useState(0);
+  useEffect(() => {
+    if (busy || studio.track) track.current?.pause();
+  }, [busy, studio.track]);
+  return (
+    <div className="try-sample">
+      <button
+        disabled={busy}
+        onClick={() => {
+          const el = track.current;
+          if (!el.paused) return el.pause();
+          studio.setTrack(null);
+          document.querySelectorAll("audio").forEach((a) => {
+            if (a !== el) a.pause();
+          });
+          el.play().catch(() => studio.say("Could not load preview."));
+        }}
+      >
+        {on ? "Pause" : "Preview"}
+      </button>
+      <Signal sample={sample} progress={progress} />
+      <audio
+        ref={track}
+        src={"/sessions/" + sample.id + ".mp3"}
+        preload="none"
+        onPlay={() => set(true)}
+        onPause={() => set(false)}
+        onTimeUpdate={(e) => update(e.target.currentTime / sample.seconds)}
+        onEnded={() => update(0)}
+      />
     </div>
   );
 }

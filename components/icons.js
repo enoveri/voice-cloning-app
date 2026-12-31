@@ -44,3 +44,7 @@ export const Bolt = line("M13 2.500L5 13.500h6l-1 8 8-11h-6Z");
 export const Crown = line("M4 18.500h16M4.500 15L3 6.500l5 3.500 4-6 4 6 5-3.500L19.500 15Z");
 export const Lock = line("M6 10.500h12v10H6ZM8.500 10.500V7.500a3.500 3.500 0 0 1 7 0v3");
 export const Swap = line("M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4");
+
+export const Arrow = line("M4 12h16m-7-7 7 7-7 7");
+export const Headphones = line("M3 15v-3a9 9 0 0 1 18 0v3M3 15a2 2 0 0 1 2-2h2v8H5a2 2 0 0 1-2-2zM21 15a2 2 0 0 0-2-2h-2v8h2a2 2 0 0 0 2-2z");
+export const Menu = line("M4 8h16M4 16h16");

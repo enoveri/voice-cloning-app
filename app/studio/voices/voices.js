@@ -3,9 +3,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useStudio } from "../context";
-import { Bin, Mic, More, Pen, Play, Plus, Shield } from "@/components/icons";
+import { Bin, Mic, Next, More, Pen, Play, Plus, Shield } from "@/components/icons";
 import { Mark } from "@/components/mark";
 import { Sheet } from "@/components/sheet";
+import Showcase from "@/components/showcase";
 import AddVoice from "./add-voice";
 import { addVoice, removeVoice, renameVoice, voiceSample } from "@/lib/cloud";
 import { PETALS } from "@/lib/config";
@@ -37,8 +38,10 @@ export default function Voices({ adding }) {
       {msg && !more && <p role="alert" className="note">{msg}</p>}
       {draft && !full && <section className="found"><h2>You have an unsaved recording</h2><p>“{draft.title}” was recorded {new Date(draft.at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} but never reached your account.</p><div className="row"><button className="btn small" onClick={() => { setFrom(draft); setOpen(true); }}>Finish saving</button><button className="btn small plain" onClick={() => { dropDraft(userId); setDraft(null); }}>Throw away</button></div></section>}
       {old.length > 0 && !full && <section className="found"><h2>Found on this device</h2><p>You made {old.length === 1 ? "this voice" : "these voices"} in the test version. Save your own to your account to keep using it.</p>{old.map((o) => <div className="row" key={o.id}><strong>{o.name}</strong><button className="btn small" disabled={!!busy} onClick={() => bring(o)}>{busy === o.id ? "Saving…" : "Save to account"}</button></div>)}</section>}
-      <div className="casting-link"><Link className="btn plain small" href="/studio/casting"><Mic/>Voice casting</Link><p>Find a narrator or list your own voice for paid briefs.</p></div>
-      <div className="casting-link"><Link className="btn plain small" href="/studio/narrators"><Play/>Preset narrators</Link><p>Compare English and Luganda voices without a recording.</p></div>
+      <div className="voice-options">
+        <Link className="casting-link" href="/studio/narrators"><Play/><span><b>Preset narrators</b>Compare English and Luganda voices.</span><Next/></Link>
+        <Link className="casting-link" href="/studio/casting"><Mic/><span><b>Voice casting</b>Hire a narrator or list your own voice.</span><Next/></Link>
+      </div>
       <ul className="cast-list">
         {voices.map((v) => (
           <li key={v.id}>
@@ -48,6 +51,7 @@ export default function Voices({ adding }) {
           </li>))}
         {!full && <li className="cast-add"><button onClick={() => setOpen(true)}><i><Mic /></i><span><b>{voices.length ? "Add another voice" : "Add your voice"}</b><small>Takes about a minute</small></span></button></li>}
       </ul>
+      <div className="voices-demo"><Showcase compact beforePlay={()=>setTrack(null)}/></div>
       <Sheet open={!!more} title={more?.name || ""} onClose={() => { setMore(null); setSure(false); }}>
         {more && <>
           <form className="retitle" onSubmit={(e) => { e.preventDefault(); act(more.id, async () => { await renameVoice(more.id, title); say("Title saved"); }); }}><label className="field" htmlFor="title">Voice title</label><div className="row"><input id="title" value={title} maxLength={60} autoComplete="off" onChange={(e) => setTitle(e.target.value)} /><button className="btn small" disabled={!!busy || !title.trim() || title.trim() === more.name}>Save</button></div></form>

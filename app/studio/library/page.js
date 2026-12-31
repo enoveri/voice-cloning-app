@@ -35,7 +35,7 @@ export default function Library() {
             <button className="btn small plain" disabled={!!job} onClick={() => { setVoiceId(v.id); router.push("/studio"); }}><Pen />Use</button>
           </li>))}</ul>
         {!takes.length && (voices.length ? <p className="quiet-line">No voices match. Try another word.</p> : <div className="nothing"><i className="blank-ico"><Mic /></i><h2>No recorded voices in this account</h2><p>You&apos;re signed in as <strong>{email}</strong>. A voice recorded with another email stays in that account.</p><Link href="/studio/voices?add=1" className="btn"><Mic />Record a voice</Link></div>)}
-      </> : !voiceovers.length ? <div className="nothing"><i className="blank-ico"><Shelf /></i><h2>No finished voiceovers yet</h2><p>Every voiceover you make is kept here. You&apos;re signed in as <strong>{email}</strong>.</p><Link href="/studio" className="btn"><Pen />Make a voiceover</Link></div> : <>
+      </> : !voiceovers.length ? <div className="nothing"><i className="blank-ico"><Shelf /></i><h2>No finished voiceovers yet</h2><p>Voiceovers made with your recorded voices are saved here. Download preset narrator takes in Narrator studio.</p><Link href="/studio" className="btn"><Pen />Make a voiceover</Link></div> : <>
       {heard.length > 1 && <div className="pills" role="group" aria-label="Filter by voice"><button aria-pressed={!who} onClick={() => setWho("")}>All voices</button>{heard.map((v) => <button key={v.id} aria-pressed={who === v.id} onClick={() => setWho(who === v.id ? "" : v.id)}><Mark voice={v} />{v.name}</button>)}</div>}
       {days.map(([day, list]) => (
         <section key={day} className="shelf">{day && <h2>{day}</h2>}

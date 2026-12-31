@@ -4,6 +4,7 @@ import { db, attachProjectTake, failVoiceover, loadAccount, saveVoiceover, start
 import { allowed, loadModels } from "@/lib/engines";
 import { encode, join, printOf, toMp3 } from "@/lib/audio";
 import { languageName } from "@/lib/config";
+import { rememberPath, consumePath } from "@/lib/return-path.mjs";
 import { split } from "@/lib/split";
 
 const Studio = createContext(null);
@@ -41,7 +42,9 @@ export function StudioProvider({ children }) {
     setError("");
     const { data: d, error: e } = await db.auth.getSession();
     if (!d.session && e) return setError("You're still signed in, but we can't connect right now. Check your connection and try again.");
-    if (!d.session) return window.location.replace("/sign-in");
+    if (!d.session) { rememberPath(); return window.location.replace("/sign-in"); }
+    const destination = consumePath();
+    if (destination) return window.location.replace(destination);
     started.current = true;
     setEmail(d.session.user.email); setUserId(d.session.user.id); keep.set("vetella-last-email", d.session.user.email);
     navigator.storage?.persist?.().catch(() => {});

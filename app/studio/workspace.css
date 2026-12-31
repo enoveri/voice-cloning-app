@@ -1,0 +1,1108 @@
+.app {
+  --line: #e6e2dc;
+  --soft: #67625e;
+  --surface: #f7f6f4;
+  --edge: clamp(17px, 2.65vw, 42px);
+  background: var(--surface);
+  letter-spacing: -0.012em;
+}
+.app .bar {
+  background: #161515;
+  color: white;
+  border: 0;
+  gap: 12px;
+}
+.app .bar .brand {
+  color: white;
+  font-size: 1.17rem;
+  letter-spacing: -0.05em;
+}
+.bar :focus-visible,
+.desk :focus-visible,
+.nr-console :focus-visible {
+  outline-color: var(--lime);
+}
+.app .fuel {
+  color: #fff;
+}
+.app .fuel circle {
+  stroke: #4b4643;
+}
+.app .fuel circle + circle {
+  stroke: var(--lime);
+}
+.app .fuel small,
+.profile-link small {
+  color: #b7b2ad;
+}
+.profile-link {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-decoration: none;
+  color: white;
+  min-width: 0;
+}
+.profile-link b {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 0.94rem;
+  font-weight: 650;
+  background: #ffddcb;
+  color: #522615;
+  flex: none;
+}
+.profile-link span {
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 0.83rem;
+}
+.profile-link small {
+  display: block;
+  font-size: 0.75rem;
+}
+.rail-title {
+  color: #aaa5a3;
+  font-size: 0.65rem;
+  letter-spacing: 0.16em;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin: 12px 12px 0;
+}
+.app .kicker {
+  color: #a03b13;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  font-weight: 650;
+}
+.app .launch,
+.app .creator,
+.app .production {
+  width: 100%;
+  max-width: 1400px;
+  margin: auto;
+  padding: var(--edge);
+}
+.launch-cover,
+.app .prod-hero,
+.app .nr .nr-console,
+.app .booth {
+  background:
+    radial-gradient(ellipse at 100% 0, #743219 0, transparent 62%), #1b1918;
+  color: white;
+}
+.launch-cover {
+  position: relative;
+  isolation: isolate;
+  border-radius: 26px;
+  overflow: hidden;
+  padding: clamp(28px, 3.7vw, 64px);
+  background: #151414;
+}
+.launch-cover:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #151414 25%, #151414d4 40%, transparent 73%),
+    url("/sessions/studio.webp") right 35%/65% auto no-repeat;
+}
+.launch-cover h1 {
+  font-size: clamp(3rem, 5.2vw, 5.55rem);
+  letter-spacing: -0.063em;
+  line-height: 1.03;
+  margin: 15px 0;
+}
+.launch-cover .kicker,
+.app .nr .nr-console small {
+  color: #ff936d;
+}
+.launch-cover p {
+  max-width: min(47%, 420px);
+  font-size: 1.01rem;
+  color: #e0dad6;
+  line-height: 1.62;
+}
+.launch-cover .row {
+  margin-top: 26px;
+}
+.app .launch-cover .btn {
+  font-size: 0.94rem;
+  border-radius: 40px;
+}
+.launch-cover .btn.ghost {
+  border: 1px solid #ffffff40;
+  background: #1817168c;
+}
+.launch-cover .btn.ghost:hover {
+  background: #383535;
+}
+.launch-tasks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 20px 0 32px;
+}
+.launch-tasks a,
+.casting-link,
+.vv-talent {
+  display: flex;
+  background: white;
+  border-radius: 17px;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 16px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+.launch-tasks i {
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  width: 46px;
+  height: 46px;
+  background: #ffeadf;
+  color: #ab400c;
+  flex: none;
+}
+.launch-tasks a:nth-child(2) i {
+  background: #ede8ff;
+  color: #6644aa;
+}
+.launch-tasks a:nth-child(3) i {
+  background: #d8f1e9;
+  color: #1b705f;
+}
+.launch-tasks a > .icon {
+  margin-left: auto;
+  width: 16px;
+  color: var(--soft);
+}
+.launch-tasks small {
+  display: block;
+  color: var(--soft);
+  font-size: 0.8rem;
+  margin-top: 4px;
+}
+.launch-tasks b {
+  font-weight: 630;
+  font-size: 1.02rem;
+  letter-spacing: -0.03em;
+}
+.app .featured {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+}
+.app .featured header a,
+.app .featured a:hover {
+  color: var(--royal);
+}
+.app .featured header {
+  margin-bottom: 14px;
+}
+.app .audition {
+  background: white;
+  border-color: var(--line);
+  padding-inline: 15px;
+}
+.app .audition.live,
+.launch-tasks a:hover {
+  border-color: var(--lime);
+}
+.app .audition-tail .signal {
+  color: #b8afa9;
+}
+.app .hear .sample-play {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.app .hear:hover .sample-play,
+.app .live .sample-play {
+  background: var(--lime);
+}
+.app .hear small,
+.app .credits,
+.app .audition-tail a {
+  color: var(--soft);
+}
+.app .portrait {
+  width: 46px;
+}
+.app .hear {
+  gap: 9px;
+}
+.app .hear b {
+  font-size: 1rem;
+}
+.welcome-note {
+  display: flex;
+  gap: 10px;
+  color: var(--soft);
+  margin-top: 26px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  font-size: 0.84rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.editor-head,
+.control-title,
+.try-sample,
+.nr-lead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.editor-head {
+  margin-bottom: 24px;
+}
+.editor-head .kicker,
+.nr .nr-head .kicker {
+  margin-bottom: 9px;
+}
+.app .editor-head h1,
+.app .pane-head h1,
+.app .nr-head h1 {
+  font-size: clamp(1.85rem, 3.25vw, 3.05rem);
+  letter-spacing: -0.062em;
+  font-weight: 600;
+}
+.app .btn.plain {
+  background: #f8ede6;
+  color: #863615;
+}
+.app .btn.plain:hover {
+  background: #ffdfce;
+}
+.app .editor-head .btn.plain {
+  background: white;
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.app .creator .make {
+  min-height: 0;
+  gap: 20px;
+  align-items: start;
+}
+.app .paper,
+.app .desk,
+.nr-paper,
+.nr-panel,
+.nr-take,
+.app .prod-scene,
+.app .prod-metrics > div,
+.app .prod-template,
+.app .prod-list-item,
+.app .vv-cast article {
+  border-radius: 20px;
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: 0 3px 5px #26120103;
+}
+.app .make .paper {
+  width: 100%;
+  align-self: stretch;
+  overflow: hidden;
+  --edge: clamp(16px, 1.9vw, 28px);
+}
+.app .tools {
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.app .tools h2,
+.app .nr-panel h2,
+.app .prod-section h2,
+.app .nr-takes h2 {
+  font-size: 1.18rem;
+  letter-spacing: -0.04em;
+}
+.app .paper textarea {
+  font-size: 1.16rem;
+  line-height: 1.75;
+  padding-block: 22px;
+  max-width: none;
+  min-height: clamp(235px, 36vh, 460px);
+  resize: vertical;
+}
+.app .paper textarea:focus-visible {
+  box-shadow: inset 3px 0 var(--lime);
+}
+.app .starters {
+  padding-block: 12px 18px;
+}
+.app .starters ul {
+  flex-wrap: wrap;
+}
+.app .starters button {
+  font-size: 0.87rem;
+  border-radius: 11px;
+  padding: 0 13px;
+  gap: 6px;
+}
+.app .count {
+  padding-block: 16px;
+  border-top: 1px solid var(--line);
+}
+.app .desk {
+  height: auto;
+  top: 24px;
+  align-self: start;
+  width: 100%;
+  padding: 19px;
+  background: #1c1a19;
+  color: #fff;
+  gap: 14px;
+  border: 0;
+  max-height: calc(100svh - 48px);
+}
+.app.has-deck .desk {
+  max-height: calc(100svh - 126px);
+}
+.app .control-title {
+  margin-bottom: 6px;
+  padding: 5px 2px;
+}
+.control-title .signal {
+  width: 110px;
+  color: var(--lime);
+}
+.app .desk .pick {
+  border: 1px solid #ffffff19;
+  border-radius: 14px;
+  padding: 12px;
+  min-height: 66px !important;
+  background: #ffffff0b;
+  color: #fff;
+}
+.app .desk .pick:hover {
+  background: #ffffff16;
+}
+.app .desk .pick small,
+.desk .recent small,
+.app .pick > .icon,
+.app .desk time,
+.desk .text-btn {
+  color: #c7bfba;
+}
+.app .desk .wide-pick span:not(.mark, .bloom) {
+  display: grid;
+  gap: 0;
+}
+.app .desk .pick-ico,
+.app .mini {
+  background: #fff0e521;
+  color: #ffab86;
+}
+.app .desk > .btn.go:not(:disabled),
+.app .btn.go:not(:disabled) {
+  background: var(--lime);
+  color: #201008;
+}
+.app .desk > .btn.go:not(:disabled):hover {
+  background: #ff936c;
+}
+.app .desk .btn.go:disabled,
+.nr .nr-console .btn.lime:disabled {
+  background: #5c3930;
+  color: #ffb99e;
+}
+.desk .recent a,
+.desk .over {
+  color: #ff986d;
+}
+.desk .recent button:hover {
+  background: #ffffff15;
+}
+.app .nr {
+  max-width: 1340px;
+}
+.app .nr .nr-head .kicker {
+  color: var(--royal);
+}
+.app .nr .nr-console {
+  border-radius: 21px;
+  gap: 14px;
+}
+.app .nr .nr-console p,
+.app .prod-hero p:not(.prod-kicker),
+.app .prod-export-card p,
+.app .booth .steps li,
+.booth-tip,
+.app .booth h1 {
+  color: #dfd9d6;
+}
+.app .nr .nr-console h2 {
+  font-size: clamp(1.32rem, 2vw, 1.75rem);
+  letter-spacing: -0.05em;
+}
+.nr-lead {
+  justify-content: flex-start;
+}
+.nr-lead i:not(.portrait) {
+  width: 46px;
+  height: 46px;
+  background: #ffffff15;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+}
+.try-sample {
+  padding: 6px 15px 6px 6px;
+  background: #ffffff10;
+  border-radius: 12px;
+}
+.try-sample button {
+  border: 0;
+  background: #fff;
+  color: #191716;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 9px;
+  min-height: 38px;
+  padding: 0 16px;
+}
+.try-sample .signal {
+  flex: 1;
+  color: #e2cccc;
+}
+.app .nr .nr-model[aria-pressed="true"] {
+  background: #fff6ef;
+  border-color: #fb7947;
+  box-shadow: 0 0 0 1px #fb7947;
+}
+.app .nr .nr-model i {
+  background: #f5f3f1;
+  color: #4f4943;
+}
+.app .nr .nr-model[aria-pressed="true"] i {
+  background: #ffdfce;
+  color: #9e340b;
+}
+.app .nr .nr-takes {
+  scroll-margin-bottom: calc(var(--tabs) + 14px);
+}
+.app .mode-switch {
+  background: #ece9e6;
+  padding: 4px;
+}
+.app .mode-switch button {
+  font-size: 0.9rem;
+}
+.app .nr .nr-head .mode-switch {
+  background: #eae6e2;
+}
+.app .prod-hero {
+  padding: clamp(22px, 3.2vw, 52px);
+}
+.app .prod-hero .prod-kicker {
+  color: #ff976e;
+}
+.app .prod-hero h1 {
+  font-size: clamp(2.2rem, 4.4vw, 4rem);
+  letter-spacing: -0.06em;
+}
+.app .vv-wave {
+  opacity: 0.36;
+}
+.app .prod-template:nth-child(3n + 2) > i {
+  background: #eee7ff;
+  color: #6742ae;
+}
+.app .prod-template:nth-child(3n + 3) > i {
+  background: #dbf1e7;
+  color: #1a6458;
+}
+.app .prod-template:hover {
+  transform: translateY(-2px);
+  border-color: #fea27b;
+}
+.app .prod-empty {
+  background: #fff;
+  border: 1px dashed #d6cfc9;
+}
+.app .prod-session,
+.app .queue-progress {
+  background: #211f1e;
+}
+.app .cut {
+  background: #433a35;
+}
+.app .cut.ready {
+  background: #20413b;
+  color: #cff3de;
+  border-color: #89e2c4;
+}
+.app .pane {
+  max-width: 1260px;
+  margin: auto;
+  padding-top: var(--edge);
+}
+.app .pane-head {
+  padding-bottom: 24px;
+}
+.app .casting-link {
+  margin: 12px var(--edge);
+  padding: 14px 16px;
+}
+.app .cast-list li,
+.app .shelf li {
+  background: #fff;
+}
+.app .nothing {
+  margin: 24px var(--edge);
+  padding: 60px 18px;
+  background: white;
+  border: 1px dashed #d6cdc4;
+  border-radius: 22px;
+}
+.app .account section {
+  margin: 0 var(--edge) 16px;
+  border-radius: 18px;
+  background: white;
+  border: 1px solid var(--line);
+  padding: 22px;
+}
+.app .account section h2 {
+  font-size: 1.25rem;
+  letter-spacing: -0.04em;
+}
+.app .account .dials {
+  max-width: 740px;
+  margin: 24px auto 8px;
+}
+.app .booth .steps li {
+  border-color: #60514b;
+}
+.app .booth .steps .sample-time,
+.app .booth .steps .done {
+  border-color: var(--lime);
+}
+.app .add {
+  background: #fff;
+}
+.app .bar .fuel {
+  margin-left: auto;
+}
+.app .deck {
+  background: #211e1c;
+}
+@media (min-width: 960px) {
+  .app {
+    --rail: clamp(216px, 17.4vw, 256px);
+  }
+  .app .bar {
+    padding: 26px 16px 20px;
+    overflow: auto;
+  }
+  .app .bar .brand {
+    padding: 0 6px 16px;
+    gap: 9px;
+    font-size: 1.18rem;
+  }
+  .app .bar .brand svg {
+    width: 31px;
+    height: 31px;
+  }
+  .app .bar nav a {
+    border-radius: 12px;
+    min-height: 46px;
+    font-size: 0.923rem;
+    color: #bdbab8;
+  }
+  .app .bar nav {
+    gap: 5px;
+  }
+  .app .bar nav a:hover,
+  .app .bar .fuel:hover {
+    background: #ffffff0c;
+    color: white;
+  }
+  .app .bar nav a[aria-current] {
+    color: #ff996e;
+    box-shadow: none;
+    background: #ff77431f;
+  }
+  .app .bar nav a[aria-current] .icon {
+    color: var(--lime);
+  }
+  .app .bar nav a[href="/studio/account"] {
+    margin-top: 16px;
+  }
+  .app .bar .fuel {
+    margin: auto 0 3px;
+    padding: 16px 12px;
+    gap: 12px;
+    background: #ffffff08;
+    border: 1px solid #ffffff15;
+    border-radius: 15px;
+  }
+  .app .fuel span {
+    display: grid;
+    gap: 0;
+  }
+  .app .fuel b {
+    font-size: 1.05rem;
+  }
+  .app .profile-link {
+    border-top: 1px solid #ffffff15;
+    padding: 18px 4px 0;
+  }
+  .app .creator .make {
+    grid-template-columns: minmax(0, 1fr) clamp(305px, 25vw, 390px);
+  }
+  .app .make .paper {
+    min-height: clamp(490px, 70svh, 835px);
+  }
+  .app .add {
+    margin: 36px auto;
+    border-radius: 20px;
+    border: 1px solid var(--line);
+  }
+  .app .desk .pick:disabled {
+    opacity: 0.75;
+  }
+  .app .shelf {
+    margin: 10px var(--edge);
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+}
+@media (max-width: 1370px) {
+  .app .auditions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .launch-tasks {
+    gap: 10px;
+  }
+  .launch-tasks a {
+    padding: 16px 13px;
+    gap: 10px;
+  }
+  .launch-tasks small {
+    font-size: 0.75rem;
+  }
+}
+@media (max-width: 1160px) {
+  .launch-tasks a > .icon {
+    display: none;
+  }
+  .launch-tasks i {
+    width: 38px;
+    height: 38px;
+  }
+  .launch-cover:before {
+    background-size:
+      auto,
+      auto 106%;
+    background-position:
+      center,
+      140% center;
+  }
+  .launch-cover p {
+    max-width: 53%;
+  }
+  .app .tool span {
+    display: none;
+  }
+}
+@media (max-width: 959px) {
+  .app {
+    --bar: 61px;
+    --tabs: 66px;
+  }
+  .app .rail-title,
+  .app .profile-link span,
+  .app .bar nav a[href="/studio/account"],
+  .app .bar nav a[href="/studio/casting"] {
+    display: none;
+  }
+  .app .bar .brand {
+    font-size: 1.06rem;
+  }
+  .app .bar nav {
+    background: white;
+    box-shadow: 0 -4px 18px #28160405;
+    gap: 0;
+  }
+  .app .bar nav a {
+    font-size: clamp(0.62rem, 2.75vw, 0.76rem);
+    gap: 4px;
+  }
+  .app .bar nav a[aria-current] {
+    color: var(--royal);
+  }
+  .app .bar nav a[aria-current]::before {
+    background: var(--lime);
+  }
+  .app .bar .fuel {
+    font-size: 0.83rem;
+    gap: 6px;
+  }
+  .app .profile-link b {
+    width: 30px;
+    height: 30px;
+  }
+  .app .creator {
+    padding: 20px 0 0;
+  }
+  .editor-head {
+    margin: 0 var(--edge) 18px;
+  }
+  .editor-head .btn.small {
+    display: none;
+  }
+  .app .make .paper {
+    min-height: clamp(300px, 48svh, 535px);
+    width: auto;
+    margin: 0 var(--edge);
+  }
+  .app .desk {
+    position: sticky;
+    border-radius: 20px 20px 0 0;
+    bottom: calc(var(--tabs) + env(safe-area-inset-bottom));
+    top: auto;
+    padding: 13px var(--edge);
+    max-height: none;
+    gap: 10px;
+  }
+  .app.has-deck .desk {
+    bottom: calc(var(--tabs) + 76px + env(safe-area-inset-bottom));
+    max-height: none;
+  }
+  .app .desk .control-title {
+    display: none;
+  }
+  .app .desk .pick {
+    padding: 8px;
+    gap: 9px;
+    min-height: 50px !important;
+  }
+  .app .desk .wide-pick span:not(.mark, .bloom) {
+    display: flex;
+    gap: 8px;
+  }
+  .app .desk .pick small {
+    font-size: 0.73rem;
+  }
+  .app .desk .pick b {
+    font-size: 0.89rem;
+  }
+  .app .desk .pick .mark,
+  .app .desk .pick-ico {
+    width: 32px;
+  }
+  .app .desk .pick .mark {
+    height: 32px;
+  }
+  .app .desk .btn.go {
+    min-height: 46px;
+    font-size: 0.95rem;
+  }
+  .app .paper textarea {
+    min-height: 165px;
+  }
+  .app .starters button {
+    font-size: 0.78rem;
+    padding: 0 10px;
+    min-height: 40px;
+  }
+  .app .tools {
+    padding-block: 6px;
+  }
+  .app .account section {
+    padding: 16px 12px;
+  }
+  .app .dials span {
+    font-size: 0.76rem;
+  }
+  .app .launch-cover:before {
+    background-position:
+      center,
+      right 30%;
+  }
+}
+@media (max-width: 690px) {
+  .app .launch-cover {
+    display: flex;
+    flex-direction: column;
+    padding: 22px 20px 19px;
+    border-radius: 21px;
+  }
+  .app .launch-cover:before {
+    background:
+      linear-gradient(0deg, #141312 4%, #14131290 46%, transparent 85%),
+      linear-gradient(90deg, #141312cf, transparent 95%),
+      url("/sessions/studio.webp") center top/cover;
+  }
+  .launch-cover h1 {
+    font-size: clamp(2.5rem, 10vw, 3.4rem);
+    margin-top: 56px;
+  }
+  .app .launch-cover p {
+    max-width: 100%;
+    font-size: 0.9rem;
+  }
+  .app .launch-cover .row {
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .app .launch-cover .btn {
+    font-size: 0.81rem;
+    min-height: 44px;
+    padding: 0 12px;
+    gap: 6px;
+  }
+  .launch-tasks {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin: 14px 0 22px;
+  }
+  .launch-tasks a > .icon {
+    display: block;
+  }
+  .launch-tasks a {
+    padding: 12px 14px;
+  }
+  .launch-tasks b {
+    font-size: 0.94rem;
+  }
+  .launch-tasks small {
+    margin-top: 0;
+  }
+  .app .featured .auditions {
+    grid-template-columns: 1fr;
+  }
+  .app .account .dials svg:not(.icon) {
+    width: 66px;
+  }
+  .app .dials li i {
+    width: 66px;
+    height: 66px;
+  }
+  .app .nr .nr-console {
+    padding: 20px;
+  }
+  .app .production {
+    gap: 16px;
+  }
+  .app .nr-head .kicker,
+  .app .editor-head .kicker {
+    display: none;
+  }
+  .app .nr-head p {
+    font-size: 0.83rem;
+  }
+  .app .prod-template {
+    border-radius: 14px;
+  }
+  .app .nr .nr-model {
+    padding: 10px;
+  }
+  .app .nr .nr-model small {
+    font-size: 0.74rem;
+  }
+}
+@media (max-width: 959px) and (max-height: 670px) {
+  .app .creator .desk {
+    position: static;
+  }
+}
+.app .paper textarea::placeholder {
+  color: #857e79;
+}
+.play-my-voice {
+  display: flex;
+  align-items: center;
+  background: #ffffff10;
+  color: #ff905f;
+  border: 0;
+  border-radius: 30px;
+  gap: 6px;
+  padding: 7px 12px 7px 8px;
+}
+.play-my-voice:hover {
+  background: #ffffff1c;
+}
+.play-my-voice .signal {
+  width: 82px;
+  height: 23px;
+}
+.play-my-voice .signal i:nth-child(even) {
+  display: none;
+}
+.play-my-voice .signal i {
+  flex-basis: 1.45%;
+}
+.nr-disclose {
+  display: none;
+}
+#nr-options {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.voice-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0 var(--edge) 16px;
+  gap: 14px;
+}
+.voice-options .casting-link {
+  margin: 0;
+  flex-wrap: nowrap;
+  padding: 20px;
+  color: #5d5753;
+}
+.casting-link b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink);
+  font-size: 1.06rem;
+  letter-spacing: -0.03em;
+}
+.casting-link > .icon:first-child {
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  color: #a43d19;
+  background: #ffebe1;
+  border-radius: 14px;
+}
+.casting-link:nth-child(2) > .icon:first-child {
+  background: #eae9ff;
+  color: #633caa;
+}
+.casting-link > .icon:last-child {
+  margin-left: auto;
+  width: 18px;
+}
+.casting-link:hover {
+  border-color: #fb916e;
+}
+.voices-demo {
+  padding: 26px var(--edge);
+}
+.app .pane .nothing {
+  background:
+    radial-gradient(ellipse at 100% 0, #692b1a, transparent 55%), #201f1e;
+  color: white;
+  border: none;
+}
+.app .pane .nothing p {
+  color: #dcd5d1;
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+.app .pane .nothing h2 {
+  font-size: 1.6rem;
+  letter-spacing: -0.05em;
+}
+.app .pane .nothing .btn {
+  background: var(--lime);
+  color: #171310;
+}
+.app .pane .nothing .blank-ico {
+  color: var(--lime);
+  background: #ffffff12;
+}
+.app .nr-meta .text-btn {
+  font-size: 0.86rem;
+}
+@media (max-width: 760px) {
+  .app .nr .nr-panel {
+    padding: 9px 14px;
+  }
+  .nr-disclose {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    color: var(--ink);
+    text-align: left;
+    padding: 2px;
+    background: none;
+    border: 0;
+    min-height: 48px;
+  }
+  .nr-disclose small,
+  .nr-disclose b {
+    display: block;
+  }
+  .nr-disclose > .icon:first-child {
+    color: var(--royal);
+  }
+  .nr-disclose > .icon:last-child {
+    margin-left: auto;
+  }
+  .expanded .nr-disclose > .icon:last-child {
+    transform: rotate(180deg);
+  }
+  .nr-panel:not(.expanded) #nr-options {
+    display: none;
+  }
+  .app .nr .nr-panel.expanded {
+    padding-bottom: 16px;
+  }
+  .app .nr textarea {
+    min-height: 100px;
+    font-size: 1rem;
+  }
+  .app .nr-paper {
+    gap: 10px;
+  }
+  .app .nr .nr-console {
+    gap: 13px;
+  }
+  .app .nr .nr-lead i {
+    width: 40px;
+    height: 40px;
+  }
+  .app .nr .nr-console .nr-meta {
+    line-height: 1;
+  }
+  .voice-options {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .voice-options .casting-link {
+    font-size: 0.81rem;
+    padding: 14px;
+    gap: 10px;
+  }
+  .casting-link b {
+    font-size: 0.96rem;
+  }
+  .app .launch-cover:before {
+    background:
+      linear-gradient(0deg, #141312 8%, #141312ab 50%, transparent 85%),
+      linear-gradient(90deg, #141312cf, transparent 95%),
+      url("/sessions/studio.webp") center top/cover;
+  }
+}
+@media (max-width: 380px) {
+  .app .launch-cover .btn {
+    flex: 1;
+    white-space: nowrap;
+    font-size: 0.76rem;
+    padding: 0 8px;
+  }
+  .app .launch-cover .btn .icon {
+    display: none;
+  }
+  .app .hear .portrait {
+    width: 32px;
+  }
+}

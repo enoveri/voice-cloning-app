@@ -3,9 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useStudio } from "./context";
-import { Bell, Book, Sound, File, Find, Globe, Megaphone, Mic, Next, Open, Paste, Play, Plus, Screen, Shield, Spark, Swap, Tick, Undo } from "@/components/icons";
+import { Bell, Book, Arrow, Headphones, Sound, File, Find, Globe, Megaphone, Mic, Next, Open, Paste, Play, Plus, Screen, Shield, Spark, Swap, Tick, Undo } from "@/components/icons";
 import { Bloom } from "@/components/bloom";
 import { Mark } from "@/components/mark";
+import Showcase, {Signal} from "@/components/showcase";
+import {demos} from "@/lib/demos";
 import ModelSheet, { ModelIcon } from "./models";
 import Narration from "./projects/narration";
 import { Sheet } from "@/components/sheet";
@@ -53,10 +55,12 @@ export default function Create() {
     put(t);
   }
   return (
-    <div className="make">
+    <div className="creator">
+      <header className="editor-head"><div><small className="kicker"><Sound/>Voice studio</small><h1>New voiceover</h1></div><Link href="/studio/narrators" className="btn small plain"><Headphones/>Narrators<Next/></Link></header>
+      <div className="make">
       <section className="paper" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { if (held || !e.dataTransfer.files[0]) return; e.preventDefault(); fromFile(e.dataTransfer.files[0]); }}>
         <div className="tools">
-          <h1>New voiceover</h1>
+          <h2>Script</h2>
           <div>
             <button className="tool" aria-label="Paste" title="Paste" disabled={held} onClick={paste}><Paste /><span>Paste</span></button>
             <button className="tool" aria-label="Open file" title="Open file" disabled={held} onClick={() => file.current.click()}><File /><span>Open file</span></button>
@@ -65,13 +69,14 @@ export default function Create() {
             <input ref={file} type="file" accept=".txt,.md,text/plain" hidden onChange={(e) => { fromFile(e.target.files[0]); e.target.value = ""; }} />
           </div>
         </div>
-        <textarea ref={box} id="script" aria-label="Script" aria-describedby="count" value={script} readOnly={held} placeholder={`Write what ${voice.name} should say…`} onChange={(e) => { setScript(e.target.value); setLast(null); setMsg(""); }} onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); go(); } }} />
+        <textarea ref={box} id="script" aria-label="Script" aria-describedby="count" value={script} readOnly={held} placeholder="Type or paste your script here…" onChange={(e) => { setScript(e.target.value); setLast(null); setMsg(""); }} onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); go(); } }} />
         {!script && <div className="starters"><p>Or start from an example</p><ul>{STARTERS.map(([Icon, name, text]) => <li key={name}><button onClick={() => { put(text); box.current.focus(); }}><Icon /><span>{name}</span></button></li>)}</ul></div>}
-        <div className="prod-quick quick-pair"><Link href="/studio/narrators"><Sound/>Preset narrators<Next/></Link><Link href="/studio/projects"><File/>Projects<Next/></Link></div>
+
         <p id="count" className={over ? "count bad" : "count"}>{over || (n ? <><b>{n.toLocaleString()}</b> of {plan.chars_per_script.toLocaleString()} characters, about <b>{clock(Math.max(1, Math.round(n / 14)))}</b></> : "New line, longer pause")}</p>
       </section>
 
       <aside className="desk">
+        <div className="control-title"><h2>Voice settings</h2><button className="play-my-voice" disabled={busy} title="Preview original recording" aria-label={"Preview "+voice.name} onClick={()=>play({id:"s-"+voice.id,title:voice.name,sub:"Original recording",voice,sample:true,load:()=>voiceSample(voice)})}><Play/><Signal sample={demos[1]}/></button></div>
         <div className="picks">
           <button className="pick" disabled={held} onClick={() => setSheet("voice")}><Mark voice={voice} /><span><small>Voice</small><b>{voice.name}</b></span><Open /></button>
           <button className="pick" disabled={held} onClick={() => setSheet("language")}><i className="pick-ico"><Globe /></i><span><small>Language</small><b>{languageName(manual||language)}</b></span><Open /></button>
@@ -91,7 +96,7 @@ export default function Create() {
               <li key={o.id}><button onClick={() => play({ id: o.id, title: o.title, sub: `${v?.name || "Deleted voice"}, ${languageName(o.language)}`, voice: v, seconds: o.seconds, load: () => voiceoverAudio(o) })}><i className="mini"><Play /></i><span><b>{o.title}</b><small>{v?.name || "Deleted voice"}</small></span><time>{clock(o.seconds)}</time></button></li>); })}</ul>
           </section>
         )}
-      </aside>
+      </aside></div>
 
       <Sheet open={sheet === "voice"} title="Choose a voice" onClose={() => setSheet("")}>
         <ul className="choices">{voices.map((v) => (
@@ -126,17 +131,27 @@ function Languages({ open, onClose, model, models, now, pick }) {
 }
 
 function Welcome() {
-  const { email } = useStudio();
+  const { email,setTrack } = useStudio();
   return (
-    <div className="welcome">
-      <Bloom />
-      <h1>Make a voice that sounds like you</h1>
-      <ol><li><Mic /><span><b>Read for 30 seconds</b>The words are on screen.</span></li><li><Shield /><span><b>Agree out loud</b>Your consent is part of the recording.</span></li><li><Spark /><span><b>Type anything</b>Get it back in your voice.</span></li></ol>
-      <Link href="/studio/voices?add=1" className="btn go"><Mic />Record my voice</Link>
-      <Link href="/studio/narrators" className="btn plain"><Sound/>Try free narrators</Link>
-      <Link href="/studio/projects" className="btn plain">Plan a project first<Next/></Link>
-      <p className="agree">Signed in as <strong>{email}</strong>. Recorded a voice before? It&apos;s in the account you used then. <a href="/studio/account">Switch account</a></p>
-      <p className="agree">By using Vetella Voice you agree to the <a href="/terms">terms</a> and <a href="/privacy">privacy notice</a>, and confirm you are 18 or older.</p>
+    <div className="launch">
+      <section className="launch-cover">
+        <div className="kicker"><Sound/>Voice studio</div>
+        <h1>Make it <em>yours.</em></h1>
+        <p>Read a short passage to create a personal voice, or start with one of our 28 narrators.</p>
+        <div className="row">
+          <Link href="/studio/voices?add=1" className="btn lime"><Mic/>Record my voice</Link>
+          <Link href="/studio/narrators" className="btn ghost">Try narrators <Arrow/></Link>
+        </div>
+      </section>
+      <section className="launch-tasks">
+        {[[File,"New project","Plan scenes and mix audio","projects"],[Find,"Find a voice","Browse the casting directory","casting"],[Book,"Your library","Open saved voiceovers","library"]].map(([Icon,title,copy,url])=>
+          <Link key={url} href={"/studio/"+url}><i><Icon/></i><div><b>{title}</b><small>{copy}</small></div><Next/></Link>)}
+      </section>
+      <Showcase compact beforePlay={()=>setTrack(null)}/>
+      <div className="welcome-note">
+        <Shield/><div><p>Recording takes about 30 seconds and includes spoken consent. By using Vetella Voice you agree to the <a href="/terms">terms</a> and <a href="/privacy">privacy notice</a>, and confirm you are 18 or older.</p>
+        <p>Signed in as <strong>{email}</strong>. <Link href="/studio/account">Switch account</Link></p></div>
+      </div>
     </div>
   );
 }
