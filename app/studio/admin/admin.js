@@ -20,7 +20,7 @@ export default function Admin() {
   const View = { overview: Overview, people: People, payments: Payments, plans: Plans, history: History }[tab];
   return (
     <div className="pane admin">
-      <header className="pane-head"><h1>Admin</h1><a className="btn small" href="/studio/licensing">Licence settlements</a></header>
+      <header className="pane-head"><h1>Admin</h1><a className="btn small plain" href="/studio/business?view=Orders">Business orders</a><a className="btn small" href="/studio/licensing">Licence settlements</a></header>
       <div className="tabs" role="tablist" aria-label="Admin">{TABS.map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}</div>
       <View key={`${tab}${turn}`} open={setPerson} go={setTab} />
       <Sheet open={!!person} title={person?.email || "Account"} onClose={() => setPerson(null)}>{person && <Person id={person.id} changed={() => setTurn((t) => t + 1)} />}</Sheet>

@@ -1114,3 +1114,4 @@
 .licence-banner>.icon{color:var(--lime)}
 .licence-banner>.icon:last-child{margin-left:auto}
 .app .licence-banner:hover{background:#38261e}
+@media (max-width:959px){.app .bar nav a[href="/studio/business"]{display:none}}

@@ -27,6 +27,7 @@ export function PublicFooter() {
         <p>Made in Kampala by Vetella AI Data Services.</p>
       </div>
       <nav aria-label="Footer">
+        <Link href="/business">Business</Link>
         <Link href="/privacy">Privacy</Link>
         <Link href="/terms">Terms</Link>
         <Link href="/#consent">Consent</Link>

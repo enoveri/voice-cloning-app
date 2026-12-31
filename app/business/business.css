@@ -1,0 +1,111 @@
+.enterprise {
+  padding: 16px var(--pad) 60px;
+}
+.enterprise > header {
+  border-radius: 32px;
+  background:
+    linear-gradient(90deg, #191414 3%, #1b1211db 35%, #1a100f00 85%),
+    url(/sessions/studio.webp) right 34%/75% auto no-repeat,
+    #211513;
+  color: white;
+  padding: clamp(32px, 6vw, 96px);
+}
+.enterprise small {
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  font-weight: 600;
+  color: #ffab86;
+}
+.enterprise h1 {
+  font-size: clamp(3.8rem, 7.5vw, 8rem);
+  margin: 30px 0;
+  letter-spacing: -0.072em;
+  line-height: 0.97;
+}
+.enterprise em {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+}
+.enterprise header p {
+  max-width: 420px;
+  font-size: 1.14rem;
+  color: #eee3dd;
+  margin: 0 0 28px;
+}
+.enterprise section {
+  padding: clamp(44px, 6vw, 96px) 0;
+}
+.enterprise h2 {
+  font-size: clamp(2rem, 4.2vw, 4.6rem);
+  letter-spacing: -0.058em;
+}
+.enterprise section div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 40px;
+}
+.enterprise section a {
+  padding: clamp(24px, 3vw, 42px);
+  background: #f7f5f2;
+  border-radius: 24px;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 15px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.enterprise section a:hover {
+  background: #ffe8db;
+}
+.enterprise section .icon:first-child {
+  font-size: 1.7rem;
+  color: var(--royal);
+  margin-bottom: 18px;
+}
+.enterprise h3 {
+  font-size: 1.5rem;
+}
+.enterprise section p {
+  color: var(--soft);
+}
+.enterprise aside {
+  background: #ff9064;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: clamp(24px, 4vw, 64px);
+  border-radius: 26px;
+}
+.enterprise aside p {
+  margin-top: 12px;
+}
+@media (max-width: 880px) {
+  .enterprise section div {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .enterprise > header {
+    background-size: cover;
+    background-position: 62% center;
+  }
+}
+@media (max-width: 560px) {
+  .enterprise section div {
+    grid-template-columns: 1fr;
+  }
+  .enterprise > header {
+    padding: 30px 22px;
+    background-image:
+      linear-gradient(20deg, #191414 12%, #21151399 70%, #22191250),
+      url(/sessions/studio.webp);
+  }
+  .enterprise h1 {
+    font-size: 3.4rem;
+  }
+  .enterprise small {
+    font-size: 0.65rem;
+  }
+}

@@ -26,6 +26,7 @@ const TABS = [
   ["/studio/casting", "Casting", Pair],
   ["/studio/licensing", "Licensing", Mic],
   ["/studio/library", "Library", Shelf],
+  ["/studio/business", "Business", Shield],
   ["/studio/account", "Account", Person],
 ];
 const ADMIN = ["/studio/admin", "Admin", Shield];

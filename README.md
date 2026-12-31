@@ -96,3 +96,13 @@ At `/studio/licensing`, adults can opt in with their own listed voice and spoken
 Buyers check pending collections in Purchases. The page also polls briefly while visible. If a transaction is uncertain, reconcile the external ID in ioTec before retrying. An independent administrator can check pending payments in Settlement, verify recipients using their account email, then record a completed external payout or refund with its transaction reference. Recording a transfer does not move funds. Creator share is 70% rounded down to whole UGX. Handle any recovery of previously paid earnings separately when reviewing a refund.
 
 Run `node --test tests/*.test.mjs` on Node 24 and `node tests/licensing-db.cjs` after installing development dependencies. The latter uses an isolated PostgreSQL database in memory. Keep test fixtures out of production.
+
+## Business studio
+
+Use `/business` for the service page and `/studio/business` for the single-account workspace. Apply the business migration after licensing. It provisions a private delivery bucket, supplier and order records, a branded intake endpoint, separate queue and licensed clip credentials, and role-scoped permissions. The existing admin role manages USD quotes and records verified external settlements in Orders. An administrator cannot issue a quote or confirm settlement for their own transaction.
+
+Each provider lists their own speech separately. A named request requires a new approval before quoting. The single-archive handoff is limited to 40 MB. Check the scope and scan the archive safely before releasing it. Confirm the issuer and accuracy of payment instructions independently. Quotes expire after 14 days. Data access expires 90 days after release. Suspension blocks downloads. Use a separate signed scope and secure agreed transfer for any larger collection. Business terms never expand the rights in a marketplace clip.
+
+The same-origin API accepts a server-side Bearer key at `/api/v1/voice`. A clip key allows GET for one active commercial recording with a registered placement. A queue key accepts POST with a JSON script and returns 202 with an ID. Review the script in Batch, choose a local preset, then render and release. GET with the id query parameter returns 202 while pending or an audio/mpeg body once ready. Queue keys are isolated. Each key expires in 30 days and has a daily cap of 1,000 calls. Each queue can hold 25 jobs. Revoking a key clears its queue and results. The API does not perform unattended voice cloning.
+
+Run the Node tests and isolated database harness described above to cover both licensing and business orders. No live checkout or file uploads are needed.

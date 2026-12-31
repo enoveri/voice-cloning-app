@@ -520,6 +520,7 @@ export default function Licensing() {
         <Link href="/studio/casting" className="text-btn">
           <Mic /> Voice casting
         </Link>
+        <Link href="/studio/business" className="text-btn">Business studio <Arrow/></Link>
         <button className="text-btn" disabled={busy} onClick={reload}>
           <Redo />
           {busy ? "Updating…" : "Refresh"}

@@ -17,6 +17,7 @@ export default function Account({ showPlans }) {
   return (
     <div className="pane account">
       <header className="pane-head"><div><h1>Account</h1><p>{email}</p></div><span className="badge">{plan.name} plan</span></header>
+      <a href="/studio/business" className="licence-banner"><Shield/><div><b>Business studio</b><span>Agency portal, API, speech data and orders</span></div></a>
       <section><h2>What you have left</h2>
         <ul className="dials"><Dial Icon={Text} label="characters this month" used={usage.chars_used} max={plan.chars_per_month} /><Dial Icon={Clock} label="voiceovers today" used={usage.scripts_today} max={plan.scripts_per_day} /><Dial Icon={Sound} label={plan.max_voices - usage.voices === 1 ? "voice to add" : "voices to add"} used={usage.voices} max={plan.max_voices} /></ul>
         {planUntil && <p className="quiet-line">Paid until {new Date(planUntil).toLocaleDateString(undefined, { dateStyle: "long" })}. It won&apos;t renew by itself.</p>}

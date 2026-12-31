@@ -47,7 +47,7 @@ export default function SiteMenu() {
         <Link href="/#how">How it works</Link>
         <Link href="/#studio">Studio</Link>
         <Link href="/#plans">Plans</Link>
-        <Link href="/#faq">FAQ</Link>
+        <Link href="/business">Business</Link>
         <Link className="mobile-in" href="/sign-in">
           Sign in
         </Link>

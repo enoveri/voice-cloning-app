@@ -6,6 +6,7 @@ self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((all) 
 self.addEventListener("fetch", (e) => {
   const { request: q } = e, url = new URL(q.url);
   if (q.method !== "GET" || url.origin !== location.origin) return;
+  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/brief/")) return;
   if (url.pathname.startsWith("/_next/static/")) {
     e.respondWith(caches.open(FILES).then(async (c) => (await c.match(q)) || fetch(q).then((r) => { if (r.ok) c.put(q, r.clone()); return r; })));
   } else if (q.mode === "navigate") {

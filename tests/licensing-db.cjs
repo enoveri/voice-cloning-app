@@ -26,9 +26,19 @@ create table voice_tools.listings(id uuid primary key,voice uuid references voic
       "utf8",
     ),
   );
+  await db.exec(`create schema storage;
+ create table storage.buckets(id text,name text, public boolean,file_size_limit bigint,allowed_mime_types text[]);
+ create table storage.objects(bucket_id text,name text);
+ alter table storage.objects enable row level security;
+ grant usage on schema storage,auth to authenticated;
+ grant insert,select on storage.objects to authenticated;`);
+  await db.exec(
+    fs.readFileSync("supabase/migrations/20261231120000_business.sql", "utf8"),
+  );
   console.log("schema ok");
 
   await db.exec(fs.readFileSync("tests/licensing.sql", "utf8"));
+  await db.exec(fs.readFileSync("tests/business.sql", "utf8"));
   console.log("workflows ok");
   await db.close();
 })().catch((e) => {
