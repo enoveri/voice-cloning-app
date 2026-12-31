@@ -13,6 +13,7 @@ const ROWS = [
   ["Voiceovers a day", "5", "50", "200"], ["MP3 and WAV downloads", "Yes", "Yes", "Yes"], ["Production projects", "Yes", "Yes", "Yes"], ["Project script API", "—", "—", "Yes"],
 ];
 const FAQ = [
+  ["Can I make audio without recording my voice?", "Yes. Open Preset narrators in the studio to compare English or Luganda voices and download MP3 or WAV. Choose a local pack to keep your text on your device."],
   ["Can I use the voiceovers in my videos?", "Yes. Download the MP3 or WAV and add it to any video editor. When a cloned voice could mislead people, tell them it is AI-generated. Many platforms and ad policies ask for this."],
   ["Will it sound exactly like me?", "It gets close. A clear recording in a quiet room makes the biggest difference. Accents can drift a little, so listen before you publish and generate again if a line sounds off."],
   ["Can I clone a celebrity or someone I know?", "Only with their agreement, and they need to be there to record it themselves. We remove voices and close accounts that break this rule."],

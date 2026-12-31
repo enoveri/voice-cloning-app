@@ -83,6 +83,11 @@ function useMaker({ data, refresh, play }) {
   // A job keeps its finished parts, so a failed one can carry on where it stopped.
   async function make(j, ask, other) {
     if (running.current) return;
+    if ((other || j?.engine || ask?.model)?.id === "zonos") {
+      const speaker=j?.voice || ask?.voice;
+      if (speaker?.relationship !== "self") { setMsg("ZONOS requires your own voice. Choose a recording marked as yours.");return; }
+      if(!window.confirm("Send your saved voice recording and this script to Zyphra’s public ZONOS demo? Only continue with your own non-sensitive material.")){setMsg("ZONOS request cancelled.");return;}
+    }
     running.current = true; setMsg(""); setSwap(false);
     try {
       if (!j) {

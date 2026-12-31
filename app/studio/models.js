@@ -8,7 +8,7 @@ import { pocketSaved, POCKET_MB, preparePocket } from "@/lib/engines/pocket";
 import { languageName } from "@/lib/config";
 import { useStudio } from "./context";
 
-const FACE = { chatterbox: Sound, pocket: Phone, voxcpm: Globe, qwen: Chip, turbo: Bolt, elevenlabs: Crown, fal: Bolt };
+const FACE = { zonos:Chip, chatterbox: Sound, pocket: Phone, voxcpm: Globe, qwen: Chip, turbo: Bolt, elevenlabs: Crown, fal: Bolt };
 export const ModelIcon = ({ id }) => { const I = FACE[id]; return <I />; };
 const KNOWN = "vetella-known-models";
 const known = () => { try { return JSON.parse(localStorage.getItem(KNOWN)) || ["chatterbox"]; } catch { return ["chatterbox"]; } };
@@ -53,7 +53,8 @@ export default function ModelSheet({ open, onClose, need, now, onPick }) {
   };
   return (
     <Sheet open={open} title="Speech model" onClose={() => { if (load === null) onClose(); }}>
-      <h3 className="model-head">Free</h3><ul>{models.filter((m) => m.tier === "free").map(row)}</ul>
+      {!need&&<button className="btn plain wide" onClick={()=>router.push("/studio/narrators")}><Sound/>Compare preset narrators</button>}
+      <h3 className="model-head">Free voice cloning</h3><ul>{models.filter((m) => m.tier === "free").map(row)}</ul>
       <h3 className="model-head"><Crown />Premium</h3><ul>{models.filter((m) => m.tier === "premium").map(row)}</ul>
       <p className="credit">Pocket is Pocket TTS by Kyutai, prepared for browsers by KevinAHM, used under CC BY 4.0.</p>
     </Sheet>

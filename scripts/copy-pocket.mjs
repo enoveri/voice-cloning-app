@@ -4,3 +4,5 @@ const to = "public/pocket/";
 mkdirSync(to, { recursive: true });
 copyFileSync("node_modules/pocket-tts-fast/dist/worker.js", to + "worker.js");
 for (const f of ["ort.wasm.min.mjs", "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"]) copyFileSync("node_modules/onnxruntime-web/dist/" + f, to + f);
+copyFileSync("node_modules/phonemizer/dist/phonemizer.js", to+"phonemizer.mjs");
+copyFileSync("node_modules/fflate/esm/browser.js",to+"fflate.mjs");

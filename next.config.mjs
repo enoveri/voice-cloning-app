@@ -5,5 +5,6 @@ export default {
   headers: async () => [
     { source: "/:path*", headers: [{ key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" }] },
     { source: "/studio", headers: isolated }, { source: "/studio/:path*", headers: isolated }, { source: "/pocket/:path*", headers: isolated },
+    { source: "/speech/:path*", headers: isolated },
   ],
 };

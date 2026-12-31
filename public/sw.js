@@ -2,7 +2,7 @@
 // sign-in, recordings and voiceovers always go straight to the network and are never stored here.
 const PAGES = "pages-v1", FILES = "files-v1";
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(PAGES).then((c) => c.add("/offline")).then(() => self.skipWaiting())); });
-self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((k) => k !== PAGES && k !== FILES).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((k) => /^(pages|files)-v[0-9]+$/.test(k) && k !== PAGES && k !== FILES).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {
   const { request: q } = e, url = new URL(q.url);
   if (q.method !== "GET" || url.origin !== location.origin) return;

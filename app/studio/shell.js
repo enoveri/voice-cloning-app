@@ -18,7 +18,7 @@ export default function Shell({ children }) {
     <div className={`app${track ? " has-deck" : ""}`}>
       <header className="bar">
         <Brand href="/studio" />
-        <nav aria-label="Studio">{(isAdmin ? [...TABS, ADMIN] : TABS).map(([href, label, Icon]) => <Link key={href} href={href} aria-current={at === href ? "page" : undefined}><Icon /><span>{label}</span>{href === "/studio" && step && at !== href && <i className="busy-dot" aria-label="Voiceover in progress" />}</Link>)}</nav>
+        <nav aria-label="Studio">{(isAdmin ? [...TABS, ADMIN] : TABS).map(([href, label, Icon]) => <Link key={href} href={href} aria-current={at === href || (at==="/studio/narrators"&&href==="/studio")|| (at==="/studio/casting"&&href==="/studio/voices") ? "page" : undefined}><Icon /><span>{label}</span>{href === "/studio" && step && at !== href && <i className="busy-dot" aria-label="Voiceover in progress" />}</Link>)}</nav>
         <Link href="/studio/account" className="fuel" aria-label={ready ? `${left.toLocaleString()} characters left on your ${plan.name} plan` : "Account"}>
           <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" /><circle cx="18" cy="18" r="15" pathLength="100" strokeDasharray={`${part * 100} 100`} className={part < 0.1 ? "low" : ""} /></svg>
           <span><b>{ready ? short(left) : "…"}</b> <small>characters left</small></span>

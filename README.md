@@ -78,3 +78,11 @@ curl --fail -H "Authorization: Bearer $VETELLA_PROJECT_KEY" https://voice.vetell
 The endpoint returns title, revision, updated_at and ordered scenes with title, script, language and pause. It excludes takes and speaker identifiers. Each project allows 1,000 reads per 24-hour window. A key expires after 30 days. Replacing or revoking it invalidates the old key. A missing, revoked or expired key yields 401, quota exhaustion yields 429 and upstream failure yields 503.
 
 Run unit tests with `node --test tests/*.test.mjs` and verify a production build with `npm run build`.
+
+## Narrator studio
+
+The signed-in route `/studio/narrators` works without registering a personal voice. Local synthesis runs in a separate worker with pinned Hugging Face downloads, browser caching and optional pack removal. Tiny Voca LG reads Luganda. Kitten TTS 2 Nano and Kokoro 82M read English. Build and dev copy the ONNX runtime, phonemizer and decompressor to the site. See `public/speech/credits.txt` for attribution.
+
+Smart selection only picks local models. The public Sunbird and ZONOS3 demos require explicit consent for each submission and can be rate-limited. Preset takes are temporary, with up to four comparisons per page and WAV or MP3 export. ZONOS3 in Create and Projects also supports a personal sample marked as the user's own. This uses the existing metered voiceover workflow.
+
+Run `node --test tests/*.test.mjs` for offline tests. Run `npm run build` before deploying.

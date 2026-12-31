@@ -12,6 +12,8 @@ export default function Privacy() {
     <p>Browser drafting and translation use local models where supported. When you create a project, the script is saved to your account. Video backgrounds are processed locally. Saving a recorded scene stores the take in your private Library.</p>
     <p>Adults can opt in to voice casting. Signed-in members can see your chosen display name, languages, description and starting rate. Listings do not include audio. Briefs and any contact details in them are shared between the sender and the listing owner. Removing a listing deletes its associated briefs. Removing a voice hides its listing. Never include confidential information in a listing.</p>
     <p>A Business project key lets whoever holds it read the current script and future edits, including scene titles and timing. Keys expire after 30 days. Revoke access in Project API. Copies recipients already made remain with them.</p>
+    <h2>Preset narrators</h2>
+    <p>Kitten, Kokoro and Tiny Voca generate speech locally. Downloads contact Hugging Face for the model files. The browser can cache those files until removed or evicted. The public Sunbird Tacotron 2 demo operated by damla921 and the ZONOS3 Mini demo operated by Zyphra receive the script you approve and may store their outputs. Preset narration does not use your voice recording. Your comparison takes stay in this tab until you leave the page or remove them, unless you download them.</p>
     <h2>Why</h2>
     <p>To create the voices and voiceovers you ask for, to apply plan limits, and to show that a speaker agreed. We don&apos;t sell your recordings or use them to train our own models.</p>
     <h2>What our team can see</h2>
