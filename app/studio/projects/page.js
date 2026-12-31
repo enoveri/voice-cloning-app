@@ -56,6 +56,7 @@ import { Sheet } from "@/components/sheet";
 import { Writer, Localize } from "./creative";
 import Delivery from "./delivery";
 import Video from "./video";
+import MediaLinks from "../media/links";
 import Narration from "./narration";
 const ICONS = [File, Mic, Book, Megaphone, Screen, Globe];
 const kindName = (kind) =>
@@ -555,6 +556,7 @@ export default function Projects() {
             </button>
           </div>
         </header>
+        <MediaLinks/>
         {modal === "write" && (
           <Writer
             defaults={defaults()}

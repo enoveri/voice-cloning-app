@@ -46,3 +46,8 @@ https://huggingface.co/spaces/damla921/luganda-tts
 ZONOS3 Mini by Zyphra (Apache 2.0)
 https://huggingface.co/Zyphra/ZONOS3-Mini
 https://huggingface.co/spaces/Zyphra/ZONOS3-Mini
+
+Video scene descriptions use the quantized ViT-GPT2 image captioning model.
+https://huggingface.co/Xenova/vit-gpt2-image-captioning
+https://huggingface.co/nlpconnect/vit-gpt2-image-captioning
+PDF document text extraction uses Mozilla PDF.js (Apache 2.0).

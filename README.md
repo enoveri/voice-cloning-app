@@ -106,3 +106,13 @@ Each provider lists their own speech separately. A named request requires a new 
 The same-origin API accepts a server-side Bearer key at `/api/v1/voice`. A clip key allows GET for one active commercial recording with a registered placement. A queue key accepts POST with a JSON script and returns 202 with an ID. Review the script in Batch, choose a local preset, then render and release. GET with the id query parameter returns 202 while pending or an audio/mpeg body once ready. Queue keys are isolated. Each key expires in 30 days and has a daily cap of 1,000 calls. Each queue can hold 25 jobs. Revoking a key clears its queue and results. The API does not perform unattended voice cloning.
 
 Run the Node tests and isolated database harness described above to cover both licensing and business orders. No live checkout or file uploads are needed.
+
+## Video voiceovers and audiobooks
+
+Open Projects and choose Video voiceover or Audiobook. Both run in the signed-in studio. Source data, scene edits and section audio are held in IndexedDB by account and tool. The reader processes bounded passages with a shared worker and reuses completed audio on resume. Keep the browser tab open. Each tool stores one local draft. Clear it to import another project. Local storage is subject to device quota and browser eviction.
+
+Video accepts browser-decodable MP4 or WebM up to 5 minutes and 400 MB. A local worker runs quantized ViT-GPT2 on sampled frames. Review descriptions before publishing. For a directed script, the optional Gemini writer sends two stills per scene to Google using a key provided for the session. It never transcribes dialogue. Video export prefers MP4 with AVC and AAC, then WebM with VP8 and Opus. Unsupported devices can still export narration and SRT. A film retains its original aspect ratio at up to 1080p.
+
+Audiobook import supports selectable PDF text with PDF.js, EPUB reading order, DOCX paragraphs, plain text and Markdown. Scans need OCR before upload. No DRM bypass. Narration exports as chapter MP3s in a ZIP with timing metadata or one continuous MP3. The public speech credits list local models and their sources. The prebuild step copies the matching PDF worker into the isolated static runtime folder.
+
+For browser verification, use short owned media fixtures and separate test accounts. Check import, speaker preview, chapter edits, stopping and resuming after reload, clip alignment, mixed audio, subtitle timing and the final container. Run the Node tests for passage splitting, scene boundaries and caption timing.

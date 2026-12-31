@@ -53,6 +53,10 @@ const FAQ = [
     "Only with their agreement, and they need to be there to record it themselves. We remove voices and close accounts that break this rule.",
   ],
   [
+    "Can I upload a video or a book without writing a script?",
+    "Yes. Open Projects and choose Video voiceover to describe footage and time a narration, or Audiobook for an EPUB, selectable-text PDF, DOCX or plain text. You can review each section before exporting.",
+  ],
+  [
     "Can I create a podcast or a course with several voices?",
     "Yes. The production workspace lets you write separate scenes, choose recorded voices and supported languages, render each scene, and export the assembled production. Every voice must have the speaker’s consent.",
   ],

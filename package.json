@@ -20,6 +20,7 @@
     "mediabunny": "1.66.8",
     "next": "16.5.3",
     "onnxruntime-web": "1.20.0",
+    "pdfjs-dist": "6.5.438",
     "phonemizer": "1.2.1",
     "pocket-tts-fast": "0.2.0-alpha.0",
     "react": "19.3.1",

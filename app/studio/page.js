@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import MediaLinks from "./media/links";
 import { useRouter } from "next/navigation";
 import { useStudio } from "./context";
 import { Bell, Book, Arrow, Headphones, Sound, File, Find, Globe, Megaphone, Mic, Next, Open, Paste, Play, Plus, Screen, Shield, Spark, Swap, Tick, Undo } from "@/components/icons";
@@ -57,7 +58,7 @@ export default function Create() {
   return (
     <div className="creator">
       <header className="editor-head"><div><small className="kicker"><Sound/>Voice studio</small><h1>New voiceover</h1></div><Link href="/studio/narrators" className="btn small plain"><Headphones/>Narrators<Next/></Link></header>
-      <div className="make">
+      <MediaLinks/><div className="make">
       <section className="paper" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { if (held || !e.dataTransfer.files[0]) return; e.preventDefault(); fromFile(e.dataTransfer.files[0]); }}>
         <div className="tools">
           <h2>Script</h2>
@@ -143,7 +144,7 @@ function Welcome() {
           <Link href="/studio/narrators" className="btn ghost">Try narrators <Arrow/></Link>
         </div>
       </section>
-      <section className="launch-tasks">
+      <MediaLinks/><section className="launch-tasks">
         {[[File,"New project","Plan scenes and mix audio","projects"],[Find,"Find a voice","Browse the casting directory","casting"],[Book,"Your library","Open saved voiceovers","library"]].map(([Icon,title,copy,url])=>
           <Link key={url} href={"/studio/"+url}><i><Icon/></i><div><b>{title}</b><small>{copy}</small></div><Next/></Link>)}
       </section>

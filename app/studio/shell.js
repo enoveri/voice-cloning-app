@@ -58,7 +58,7 @@ export default function Shell({ children }) {
             <Link
               key={href}
               href={href}
-              aria-current={at === href ? "page" : undefined}
+              aria-current={at === href || (href === "/studio/projects" && ["/studio/video","/studio/audiobook"].includes(at)) ? "page" : undefined}
             >
               <Icon />
               <span>{label}</span>
