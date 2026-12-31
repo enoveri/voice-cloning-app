@@ -9,6 +9,7 @@ import {
   Person,
   Pair,
   Headphones,
+  Mic,
   Shelf,
   Shield,
   Sound,
@@ -23,6 +24,7 @@ const TABS = [
   ["/studio/projects", "Projects", File],
   ["/studio/voices", "Voices", Sound],
   ["/studio/casting", "Casting", Pair],
+  ["/studio/licensing", "Licensing", Mic],
   ["/studio/library", "Library", Shelf],
   ["/studio/account", "Account", Person],
 ];

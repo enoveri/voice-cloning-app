@@ -26,6 +26,7 @@ export default function Library() {
   return (
     <div className="pane">
       <header className="pane-head"><h1>Library</h1><label className="find"><Find /><input type="search" placeholder={now === "made" ? "Search scripts" : "Search voices"} aria-label="Search the library" value={q} onChange={(e) => setQ(e.target.value)} /></label></header>
+      <Link className="licence-banner" href="/studio/licensing?view=Purchases"><Shelf/><div><b>Licensed audio</b><span>Find purchases, downloads and usage rights.</span></div></Link>
       <div className="tabs" role="tablist" aria-label="Library"><button role="tab" aria-selected={now === "made"} onClick={() => { setTab("made"); setQ(""); }}>Voiceovers<i>{voiceovers.length}</i></button><button role="tab" aria-selected={now === "recorded"} onClick={() => { setTab("recorded"); setQ(""); }}>Recorded voices<i>{voices.length}</i></button></div>
       {msg && !open && <p role="alert" className="note">{msg}</p>}
       {now === "recorded" ? <>

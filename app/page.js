@@ -42,7 +42,7 @@ const FAQ = [
   ],
   [
     "Can I use the voiceovers in my videos?",
-    "Yes. Download the MP3 or WAV and add it to any video editor. When a cloned voice could mislead people, tell them it is AI-generated. Many platforms and ad policies ask for this.",
+    "For licensed clips, check your agreed channels and register each placement first. Download the MP3 or WAV and add it to any video editor. When a cloned voice could mislead people, tell them it is AI-generated. Many platforms and ad policies ask for this.",
   ],
   [
     "Will it sound exactly like me?",
@@ -57,8 +57,12 @@ const FAQ = [
     "Yes. The production workspace lets you write separate scenes, choose recorded voices and supported languages, render each scene, and export the assembled production. Every voice must have the speaker’s consent.",
   ],
   [
+    "How do I license my voice?",
+    "In the studio, open Voices, then Voice licensing. Record and list your own voice with spoken consent. Publish a short demo, set a fee or offer it for free, and choose whether to approve each script or license a finished clip.",
+  ],
+  [
     "What happens when I delete a voice?",
-    "The recording is erased and nobody can generate with it again. We keep a short record that consent was given and when.",
+    "We delete your source recording and stop new sales. Existing licences, approved deliveries and a record of consent remain.",
   ],
 ];
 
@@ -202,9 +206,10 @@ export default function Home() {
           <div>
             <h2>No voice without its owner</h2>
             <p>
-              A voice is as personal as a face. So consent here is part of
-              making the clone, not a box at the end of a form.
+              Choose who can use your voice. Approve each script yourself or
+              offer a finished clip with your own price and usage limits.
             </p>
+            <a href="/studio/licensing" className="btn lime">License my voice</a>
           </div>
           <dl>
             <div>

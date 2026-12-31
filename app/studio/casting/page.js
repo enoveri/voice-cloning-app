@@ -41,6 +41,7 @@ export default function Casting() {
   }
   useEffect(() => {
     run();
+    if(new URLSearchParams(location.search).get("list")==="1")show({});
   }, []);
   const found = listings.filter(
     (l) =>
@@ -84,9 +85,9 @@ export default function Casting() {
           List my voice
         </button>
       </header>
+      <Link className="vv-talent" href="/studio/licensing"><Mic/><div><b>Voice licensing</b><small>License audio, review scripts and manage earnings.</small></div></Link>
       <p className="quiet-line">
-        This directory shares profiles only. Interest does not grant a licence
-        or start a payment. Confirm usage rights and payment separately.
+        Casting profiles are private to members. A brief does not grant rights or start a payment. Open Voice licensing for approved audio.
       </p>
       <div className="mode-switch">
         {["Find talent", "My listings", "Briefs"].map((t) => (
@@ -138,6 +139,7 @@ export default function Casting() {
                 <small>{l.locale}</small>
                 <p>{l.bio}</p>
                 <b>From ${l.rate} per project</b>
+                {l.mine&&<Link className="btn small" href="/studio/licensing">Manage licences</Link>}
                 {l.mine ? (
                   <button
                     className="btn plain small"
@@ -145,7 +147,7 @@ export default function Casting() {
                     onClick={() => {
                       if (
                         confirm(
-                          "Remove this listing and its associated briefs?",
+                          "Remove this listing, its briefs and stop new licence sales? Active licences remain valid.",
                         )
                       )
                         run("remove", { id: l.id });

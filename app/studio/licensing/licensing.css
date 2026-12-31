@@ -1,0 +1,309 @@
+.app .lic {
+  padding-top: 12px;
+  gap: 18px;
+}
+.lic .prod-hero {
+  background:
+    linear-gradient(90deg, #181617 18%, #201713e8 46%, #18131066),
+    url(/sessions/studio.webp) right 36%/65% auto no-repeat,
+    #191717;
+}
+.lic .prod-hero h1 {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+}
+.lic .prod-hero .btn {
+  border-radius: 40px;
+}
+.lic-row,
+.lic-nav,
+.lic-end,
+.lic-tags,
+.lic-stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.lic-row {
+  justify-content: space-between;
+}
+.lic-nav {
+  gap: 5px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.lic-nav button {
+  background: none;
+  border: 0;
+  font-weight: 550;
+  color: var(--soft);
+  font-size: 0.9rem;
+  min-height: 42px;
+  border-radius: 25px;
+  padding: 0 16px;
+}
+.lic-nav button:hover {
+  background: #ede8e5;
+}
+.lic-nav button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.lic-search,
+.lic-grid,
+.lic-pair {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 2fr 1fr 1fr;
+}
+.lic-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.lic-grid > * {
+  min-width: 0;
+}
+.lic .lic-search select,
+.lic .lic-search input,
+.lic-dialog .lic-form input:not([type="checkbox"]),
+.lic-dialog select,
+.lic-dialog textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid #dbd4cc;
+  border-radius: 12px;
+  background: white;
+  padding: 11px 12px;
+  min-height: 46px;
+  font-size: 1rem;
+  color: var(--ink);
+  font-weight: 400;
+}
+.lic .lic-search select,
+.lic .lic-search input {
+  min-height: 50px;
+}
+.lic-card,
+.lic-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: 20px;
+  background: white;
+  border: 1px solid var(--line);
+  padding: 22px;
+  overflow-wrap: anywhere;
+}
+.lic-card:only-child {
+  max-width: 680px;
+}
+.lic .lic-card h3,
+.lic-form h3 {
+  font-size: 1.28rem;
+  letter-spacing: -0.04em;
+  line-height: 1.25;
+}
+.lic-card p,
+.lic-form p,
+.lic-end,
+.lic-card small,
+.lic-form small {
+  color: var(--soft);
+  font-size: 0.89rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.lic-status,
+.lic-tags span {
+  border-radius: 24px;
+  font-size: 0.79rem;
+  padding: 6px 11px;
+  color: var(--deep);
+  background: var(--sky);
+  font-weight: 570;
+}
+.lic-tags {
+  gap: 6px;
+}
+.lic-tags span {
+  background: #f4f1ee;
+  color: #47413c;
+}
+.lic-status.active {
+  color: #196347;
+  background: #dff3e7;
+}
+.lic-symbol {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #1e1a18;
+  color: var(--lime);
+  width: 48px;
+  height: 48px;
+}
+.lic .foot-price {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.lic-card blockquote {
+  margin: 0;
+  padding: 12px 15px;
+  border-left: 3px solid var(--lime);
+  background: #f9f6f4;
+  white-space: pre-wrap;
+  font-size: 0.95rem;
+  max-height: 160px;
+  overflow: auto;
+}
+.lic-card summary {
+  font-size: 0.92rem;
+  letter-spacing: -0.02em;
+  padding: 15px 30px 15px 0;
+}
+.lic-card details p {
+  margin: 6px 0;
+}
+.lic-card details small {
+  display: block;
+  margin-top: 12px;
+}
+.lic .prod-empty {
+  padding-inline: 20px;
+  overflow-wrap: anywhere;
+}
+.lic .prod-empty h2 {
+  font-size: 1.32rem;
+}
+.lic-end {
+  align-items: start;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  font-size: 0.84rem;
+  flex-wrap: nowrap;
+}
+.lic-stats > div {
+  flex: 1;
+  min-width: 170px;
+  gap: 4px;
+}
+.lic-stats > div:first-child {
+  background: #241c18;
+  color: white;
+}
+.lic-stats b {
+  font-size: 1.45rem;
+  letter-spacing: -0.05em;
+}
+.lic-form,
+.lic-form label,
+.lic-audio,
+.lic-terms {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.lic-form {
+  padding: 5px 0 18px;
+  overflow-wrap: anywhere;
+}
+.lic-form label,
+.lic-audio legend {
+  font-size: 0.88rem;
+  font-weight: 600;
+  gap: 6px;
+}
+.lic-form label.lic-confirm {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-weight: 450;
+  line-height: 1.5;
+}
+.lic-form textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+.lic .lic-form input[hidden] {
+  display: none;
+}
+.lic-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.lic-audio,
+.lic-terms {
+  background: var(--paper);
+  border-radius: 15px;
+  padding: 16px;
+  gap: 10px;
+}
+.lic-terms {
+  background: #fff2eb;
+}
+.lic-audio legend {
+  float: left;
+}
+.lic-audio .row {
+  gap: 8px;
+}
+.lic .lic-audio .btn {
+  padding: 0 12px;
+  font-size: 0.85rem;
+}
+.lic audio {
+  width: 100%;
+  height: 42px;
+}
+.lic-form p.bad,
+.lic-card p.bad {
+  color: var(--bad);
+}
+.lic .note,
+.lic .lic-dialog {
+  overflow-wrap: anywhere;
+}
+.app .license-link {
+  margin: 0 var(--edge) 20px;
+  padding: 20px 24px;
+  background: #211b19;
+  color: #fff;
+}
+@media (max-width: 720px) {
+  .lic .prod-hero {
+    background-size: auto, cover;
+    background-position: center;
+    background-image:
+      linear-gradient(90deg, #110e0efa, #1613129c), url(/sessions/studio.webp);
+  }
+  .lic-search {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .lic .lic-search input {
+    grid-column: 1/-1;
+  }
+  .lic-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .lic-nav button {
+    padding: 0 5px;
+    font-size: 0.8rem;
+  }
+  .lic-card {
+    padding: 16px;
+  }
+  .lic-form .lic-pair {
+    gap: 8px;
+  }
+  .lic .prod-hero .row {
+    width: 100%;
+  }
+  .lic .lic-dialog .lic-form .lic-pair select {
+    font-size: 0.88rem;
+  }
+}

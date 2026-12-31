@@ -1106,3 +1106,11 @@
     width: 32px;
   }
 }
+
+@media (max-width:959px){.app .bar nav a[href="/studio/licensing"]{display:none}}
+.app .licence-banner{display:flex;align-items:center;gap:15px;background:linear-gradient(115deg,#211d1b,#552818);color:#fff;border-radius:17px;margin:0 var(--edge) 16px;text-decoration:none;padding:18px 20px}
+.licence-banner b{display:block;font-size:1.05rem}
+.licence-banner span{color:#eadad2;font-size:.88rem}
+.licence-banner>.icon{color:var(--lime)}
+.licence-banner>.icon:last-child{margin-left:auto}
+.app .licence-banner:hover{background:#38261e}

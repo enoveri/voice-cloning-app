@@ -86,3 +86,13 @@ The signed-in route `/studio/narrators` works without registering a personal voi
 Smart selection only picks local models. The public Sunbird and ZONOS3 demos require explicit consent for each submission and can be rate-limited. Preset takes are temporary, with up to four comparisons per page and WAV or MP3 export. ZONOS3 in Create and Projects also supports a personal sample marked as the user's own. This uses the existing metered voiceover workflow.
 
 Run `node --test tests/*.test.mjs` for offline tests. Run `npm run build` before deploying.
+
+## Voice licensing
+
+Apply the licensing and placement migrations in order after voice casting. Deploy `license-pay` using the same ioTec secrets as plan checkout. It checks the Supabase user token itself. Only the service role can call the payment ledger. No client can mark a payment successful.
+
+At `/studio/licensing`, adults can opt in with their own listed voice and spoken consent. The separate demo is available to members. Instant offers license a fixed finished clip. Custom delivery requires approval of the buyer's exact script and audio by the owner. English generation runs locally with Pocket. Short human takes and uploads work without any speech provider. Licences cover one project and expire from activation.
+
+Buyers check pending collections in Purchases. The page also polls briefly while visible. If a transaction is uncertain, reconcile the external ID in ioTec before retrying. An independent administrator can check pending payments in Settlement, verify recipients using their account email, then record a completed external payout or refund with its transaction reference. Recording a transfer does not move funds. Creator share is 70% rounded down to whole UGX. Handle any recovery of previously paid earnings separately when reviewing a refund.
+
+Run `node --test tests/*.test.mjs` on Node 24 and `node tests/licensing-db.cjs` after installing development dependencies. The latter uses an isolated PostgreSQL database in memory. Keep test fixtures out of production.

@@ -29,10 +29,10 @@ export default function Account({ showPlans }) {
         <li><button className="red" onClick={() => setClosing(true)}><Bin />Close my account</button></li>
       </ul></section>
       <Sheet open={closing} title="Close your account" onClose={() => setClosing(false)}>
-        <p>This erases your voices, recordings, voiceovers and consent records, and ends any paid plan. It can&apos;t be undone.</p>
+        <p>This deletes your private studio content and ends your plan. Existing licences, approved deliveries and transaction records remain. Settle outstanding payments first. It can&apos;t be undone.</p>
         <label className="field" htmlFor="close">Type your email to confirm</label><input id="close" value={typed} autoComplete="off" onChange={(e) => setTyped(e.target.value)} />
         {msg && <p role="alert" className="note">{msg}</p>}
-        <button className="btn danger wide" disabled={typed.trim().toLowerCase() !== email.toLowerCase() || busy} onClick={close}>{busy ? "Closing…" : "Erase everything and close"}</button>
+        <button className="btn danger wide" disabled={typed.trim().toLowerCase() !== email.toLowerCase() || busy} onClick={close}>{busy ? "Closing…" : "Close my account permanently"}</button>
       </Sheet>
     </div>
   );
