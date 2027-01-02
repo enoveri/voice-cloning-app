@@ -1,3 +1,4 @@
+import { placement } from "@/lib/director.mjs";
 import { decode } from "@/lib/audio";
 import { cuesFor } from "@/lib/story.mjs";
 // Shorten overlong speech with overlapping grains aligned on nearby waveform peaks.
@@ -42,7 +43,7 @@ export function fit(samples, limit, rate) {
   }
   return out;
 }
-export async function soundtrack(doc, movie, clips, level, signal) {
+export async function soundtrack(doc, movie, clips, level, signal, quiet) {
   const rate = 44100,
     samples = new Float32Array(Math.ceil(doc.seconds * rate)),
     rows = [];
@@ -60,8 +61,10 @@ export async function soundtrack(doc, movie, clips, level, signal) {
           " or increase the pace before export.",
       );
     const take = fit(pcm, max, rate);
-    samples.set(take, Math.floor(row.from * rate));
-    rows.push({ ...row, seconds: take.length / rate });
+    const from =
+      row.from + placement(row, take.length / rate, doc.levels, quiet);
+    samples.set(take, Math.floor(from * rate));
+    rows.push({ ...row, from, seconds: take.length / rate });
   }
   if (+level) {
     let original;
@@ -99,6 +102,12 @@ export async function soundtrack(doc, movie, clips, level, signal) {
   return { samples, rate, seconds: doc.seconds, cues: cuesFor(rows) };
 }
 export async function renderMovie(doc, mix, file, subtitles, signal, tell) {
+  if (!subtitles) {
+    const { copyPicture } = await import("@/lib/copy-picture");
+    const original = await copyPicture(file, mix, signal, tell);
+    if (original) return original;
+    signal.throwIfAborted();
+  }
   const { encodeVideo } = await import("@/lib/encode-video");
   const scale = Math.min(
     1,

@@ -18,18 +18,14 @@ import {
 } from "@/components/icons";
 import { useStudio } from "../context";
 import Preview from "./preview";
+import Timeline from "./timeline";
+import { cachedFiles } from "@/lib/engines/narrate";
+import { files } from "../../../public/speech/packs.mjs";
 import { encode, toMp3 } from "@/lib/audio";
 import { saveFile, fileName } from "@/lib/save";
 import { duration, words, srt } from "@/lib/story.mjs";
-import {
-  instruments,
-  reader,
-  plan,
-  usable,
-  mp3,
-  localData,
-  archiveBook,
-} from "./session";
+import { instruments, reader, mp3, localData, archiveBook } from "./session";
+import { plan, usable, restore, signature } from "@/lib/takes.mjs";
 import "./media.css";
 
 function useUrl(blob) {
@@ -76,7 +72,35 @@ function VoiceSelect({ options, value, change, inherit = false, disabled }) {
     </select>
   );
 }
-function Reading({ row, take, autoplay, next, bookmark, locationKey }) {
+function Reading({
+  row,
+  take,
+  autoplay,
+  next,
+  bookmark,
+  locationKey,
+  options,
+  film,
+}) {
+  const [position, move] = useState(0);
+  const script = useMemo(() => {
+    if (film || !take.parts[0]?.key) return [];
+    let at = 0;
+    return take.parts.map((part) => {
+      const [, voice, , text] = JSON.parse(part.key);
+      const item = {
+        voice: options.find((v) => v.id === voice)?.name || "Narrator",
+        text,
+        at,
+      };
+      at += part.seconds;
+      return item;
+    });
+  }, [take, film, options]);
+  const current = Math.max(
+    0,
+    script.findLastIndex((x) => x.at <= position),
+  );
   const ref = useRef(null);
   const blob = useMemo(() => (take?.parts.length ? mp3(take) : null), [take]);
   const url = useUrl(blob);
@@ -87,48 +111,83 @@ function Reading({ row, take, autoplay, next, bookmark, locationKey }) {
   }, [url]);
   if (!url) return null;
   return (
-    <div className="read-track">
-      <audio
-        ref={ref}
-        controls
-        src={url}
-        preload="metadata"
-        onLoadedMetadata={(e) => {
-          if (
-            !autoplay &&
-            bookmark?.id === row.id &&
-            bookmark.time > 0 &&
-            bookmark.time < e.target.duration - 1
-          )
-            e.target.currentTime = bookmark.time;
-        }}
-        onTimeUpdate={(e) => {
-          try {
-            localStorage.setItem(
-              locationKey,
-              JSON.stringify({ id: row.id, time: e.target.currentTime }),
-            );
-          } catch {}
-        }}
-        onEnded={next}
-      />
-      <button
-        className="ib"
-        aria-label="Download section MP3"
-        title="Download section MP3"
-        onClick={() => saveFile(blob, fileName(row.title || "Scene", "mp3"))}
-      >
-        <Down />
-      </button>
-    </div>
+    <>
+      {" "}
+      <div className="read-track">
+        <audio
+          ref={ref}
+          controls
+          src={url}
+          preload="metadata"
+          onLoadedMetadata={(e) => {
+            if (
+              !autoplay &&
+              bookmark?.id === row.id &&
+              bookmark.time > 0 &&
+              bookmark.time < e.target.duration - 1
+            )
+              e.target.currentTime = bookmark.time;
+          }}
+          onTimeUpdate={(e) => {
+            move(e.target.currentTime);
+            try {
+              localStorage.setItem(
+                locationKey,
+                JSON.stringify({ id: row.id, time: e.target.currentTime }),
+              );
+            } catch {}
+          }}
+          onEnded={next}
+        />
+        <button
+          className="ib"
+          aria-label="Download section MP3"
+          title="Download section MP3"
+          onClick={() => saveFile(blob, fileName(row.title || "Scene", "mp3"))}
+        >
+          <Down />
+        </button>
+      </div>
+      {script.length > 0 && (
+        <details className="media-readalong">
+          <summary>
+            Read along{" "}
+            <span>
+              {current + 1} / {script.length}
+            </span>
+          </summary>
+          <div className="pages">
+            {script.slice(Math.max(0, current - 1), current + 3).map((x, i) => (
+              <button
+                key={Math.max(0, current - 1) + i}
+                aria-current={x === script[current] ? "true" : undefined}
+                onClick={() => {
+                  ref.current.currentTime = x.at;
+                  ref.current.play().catch(() => {});
+                }}
+              >
+                <small>
+                  {x.voice} · {duration(x.at)}
+                </small>
+                {x.text}
+              </button>
+            ))}
+          </div>
+        </details>
+      )}
+    </>
   );
 }
 const base = {
   voice: "kit-eleanor",
+  dialogue: "",
+  scan: true,
+  timing: "cut",
   speed: 1,
   dictionary: "",
   pace: 9,
-  style: "documentary",
+  tier: "flash",
+  style: "Documentary",
   context: "",
   level: 0,
   captions: true,
@@ -159,6 +218,22 @@ export default function Studio({ film }) {
     [movie, finish] = useState(null),
     [drag, hover] = useState(false),
     [search, query] = useState("");
+  const [installed, packs] = useState(new Set());
+  useEffect(() => {
+    let current = true;
+    if (!busy)
+      cachedFiles().then((set) => {
+        if (current) packs(set);
+      });
+    return () => {
+      current = false;
+    };
+  }, [busy]);
+  const cached = (v) =>
+    v?.model &&
+    files(v.model.id, v.lang, v.voice).every((url) => installed.has(url));
+  const clips = useRef(new Map());
+  const [reuse, reused] = useState(null);
   const control = useRef(null),
     input = useRef(null),
     player = useRef(null),
@@ -172,14 +247,27 @@ export default function Studio({ film }) {
     demo = useUrl(sample);
   const voice = options.find((v) => v.id === settings.voice),
     row = doc?.rows[index];
-  const active = doc?.rows.filter((r) => !r.muted && r.text.trim()) || [];
-  const take = (r) => usable(r, settings, cache);
+  // Progress messages arrive several times per sentence. Only rescan the book on an edit.
+  const active = useMemo(
+    () => doc?.rows.filter((r) => !r.muted && r.text.trim()) || [],
+    [doc],
+  );
+  const counts = useMemo(
+    () => new Map(doc?.rows.map((r) => [r.id, words(r.text)])),
+    [doc],
+  );
+  const signatures = useMemo(
+    () => new Map(doc?.rows.map((r) => [r.id, signature(r, settings)])),
+    [doc, settings],
+  );
+  const take = (r) =>
+    cache[r.id]?.signature === signatures.get(r.id) ? cache[r.id] : null;
   const done = (r) => !!take(r)?.complete;
   const completed = active.filter(done).length,
     all = !!active.length && completed === active.length;
   const noun = film ? "Scene" : "Chapter",
     title = film ? "Video voiceover" : "Audiobook";
-  const totalWords = active.reduce((t, r) => t + words(r.text), 0);
+  const totalWords = active.reduce((t, r) => t + counts.get(r.id), 0);
   const wordBudget = (r) =>
     Math.max(3, Math.floor((r.to - r.from) * 2.2 * settings.speed));
   const elapsed = (r) => take(r)?.seconds || 0;
@@ -202,10 +290,15 @@ export default function Studio({ film }) {
     localData(prefix, "read")
       .then(({ meta: record, movie, ...audio }) => {
         if (disposed || !record) return;
+        for (const row of record.doc.rows) {
+          if (audio[row.id]?.parts && !audio[row.id].complete)
+            row.legacyPassages = true;
+        }
         show(record.doc);
-        configure(record.settings);
+        configure({ ...base, ...record.settings, film });
         setFile(movie || null);
-        store(audio);
+        clips.current = new Map();
+        store(restore(record.doc.rows, record.settings, audio, clips.current));
         agree(true);
         status("Saved on this device");
         try {
@@ -335,6 +428,8 @@ export default function Studio({ film }) {
     setFile(null);
     agree(false);
     store({});
+    clips.current.clear();
+    reused(null);
     select(0);
     finish(null);
     preview(null);
@@ -384,11 +479,16 @@ export default function Studio({ film }) {
   }
   async function render(d, rows, signal) {
     const speech = reader(options, signal);
+    let hits = 0,
+      created = 0;
+    const keep = new Set();
+    reused(null);
     try {
       for (const [i, r] of rows.entries()) {
         signal.throwIfAborted();
         if (r.muted || !r.text.trim()) continue;
         const spec = plan(r, settings);
+        for (const part of spec.parts) keep.add(part.key);
         let entry = usable(r, settings, cache) || {
           signature: spec.signature,
           seconds: 0,
@@ -410,13 +510,23 @@ export default function Studio({ film }) {
               ? " · Passage " + (j + 1) + "/" + spec.parts.length
               : "");
           const tell = (s) => report(label + " · " + s);
-          tell("Preparing speech");
-          const p = await speech.run(
-            spec.parts[j],
-            spec.id,
-            settings.speed,
-            tell,
-          );
+          const part = spec.parts[j];
+          let p = clips.current.get(part.key);
+          if (p) hits++;
+          else {
+            tell("Preparing speech");
+            const audio = await speech.run(
+              part.text,
+              part.voice,
+              settings.speed,
+              tell,
+            );
+            signal.throwIfAborted();
+            p = { ...audio, key: part.key, id: "clip/" + crypto.randomUUID() };
+            clips.current.set(part.key, p);
+            await write("put", p.id, p);
+            created++;
+          }
           signal.throwIfAborted();
           entry = {
             ...entry,
@@ -424,9 +534,24 @@ export default function Studio({ film }) {
             parts: [...entry.parts, p],
             complete: j === spec.parts.length - 1,
           };
-          store((old) => ({ ...old, [r.id]: entry }));
-          await write("put", r.id, entry);
+          const snapshot = entry;
+          store((old) => ({ ...old, [r.id]: snapshot }));
         }
+      }
+      reused({ hits, created });
+      // Keep skipped chapters intact when collecting obsolete takes.
+      if (
+        rows.length === d.rows.length &&
+        !d.rows.some((r) => r.muted) &&
+        !broken.current
+      ) {
+        const obsolete = [];
+        for (const [key, p] of clips.current)
+          if (!keep.has(key)) {
+            if (p.id) obsolete.push(p.id);
+            clips.current.delete(key);
+          }
+        if (obsolete.length) await write("prune", obsolete);
       }
       if (rows.length > 1)
         select(
@@ -458,7 +583,9 @@ export default function Studio({ film }) {
         );
         d.rows.forEach((r, i) => (r.title = "Scene " + (i + 1)));
       } else
-        d = await (await import("./read-book")).readBook(file, report, signal);
+        d = await (
+          await import("./read-book")
+        ).readBook(file, report, signal, settings.scan);
       signal.throwIfAborted();
       await write("replace", null, {
         meta: { doc: d, settings },
@@ -470,18 +597,19 @@ export default function Studio({ film }) {
       store({});
       credential("");
       sampleSet(null);
-      if (!review) await render(d, d.rows, signal);
+      clips.current.clear();
+      if (!review && !d.needsReview) await render(d, d.rows, signal);
     });
   }
-  function listen() {
+  function listen(target = voice) {
     job("Previewing voice", async (signal) => {
       const s = reader(options, signal);
       try {
         const p = await s.run(
-          voice.lang === "lg"
+          target.lang === "lg"
             ? "Oli otya? Tukwanirizza."
             : "Every story starts with a voice. This one is yours.",
-          voice.id,
+          target.id,
           settings.speed,
           report,
         );
@@ -489,6 +617,24 @@ export default function Studio({ film }) {
       } finally {
         s.stop();
       }
+    });
+  }
+  function mapQuiet() {
+    if (settings.timing === "quiet") {
+      update({ timing: "cut" });
+      return;
+    }
+    const enable = () => update({ timing: "quiet" });
+    if (doc.levels) {
+      enable();
+      return;
+    }
+    job("Analysing original sound", async (signal) => {
+      const { levelsOf } = await import("./levels");
+      const levels = await levelsOf(file, doc.seconds, signal, report);
+      signal.throwIfAborted();
+      show({ ...doc, levels });
+      enable();
     });
   }
   function download(type) {
@@ -511,6 +657,7 @@ export default function Studio({ film }) {
         clips,
         type === "movie" || type === "preview" ? settings.level : 0,
         signal,
+        settings.timing === "quiet",
       );
       if (type === "preview") {
         preview({
@@ -583,24 +730,54 @@ export default function Studio({ film }) {
       </button>
     </div>
   );
+  function chooseVoice(id) {
+    const selected = options.find((v) => v.id === id);
+    const dialogue =
+      selected?.lang === voice?.lang && settings.dialogue !== id
+        ? settings.dialogue
+        : "";
+    update({ voice: id, dialogue });
+  }
   const voicePanel = (
     <fieldset className="media-stack" disabled={busyNow}>
+      <div className="media-pack" role="group" aria-label="Voice shortcuts">
+        {[
+          ["kit", "Fast"],
+          ["kok", "Studio"],
+          ["tiny", "Luganda"],
+        ].map(([model, label]) => {
+          const voices = options.filter((v) => v.model?.id === model);
+          const preset = voices.find(cached) || voices[0];
+          return (
+            <button
+              type="button"
+              aria-pressed={voice?.model?.id === model}
+              key={model}
+              onClick={() => {
+                if (voice?.model?.id !== model) chooseVoice(preset.id);
+              }}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
       <label>
         Narrator
         <VoiceSelect
           options={options}
           value={settings.voice}
-          change={(voice) => update({ voice })}
+          change={chooseVoice}
         />
       </label>
       {voice ? (
         <>
           <div className="media-between">
             <small>
-              {voice.lang === "lg" ? "Luganda" : "English"} · {voice.mb} MB
-              first use
+              {voice.lang === "lg" ? "Luganda" : "English"} ·{" "}
+              {cached(voice) ? "On device" : voice.mb + " MB first use"}
             </small>
-            <button className="text-btn" onClick={listen}>
+            <button className="text-btn" onClick={() => listen()}>
               <Headphones />
               Listen
             </button>
@@ -626,6 +803,50 @@ export default function Studio({ film }) {
             onChange={(e) => update({ speed: +e.target.value })}
           />
         </label>
+      )}
+      {!film && (
+        <div className="media-insight">
+          <label>
+            Dialogue voice
+            <select
+              value={settings.dialogue}
+              onChange={(e) => update({ dialogue: e.target.value })}
+            >
+              <option value="">Same as narrator</option>
+              {options
+                .filter(
+                  (v) =>
+                    !v.owner && v.lang === voice?.lang && v.id !== voice.id,
+                )
+                .sort(
+                  (a, b) =>
+                    Number(b.model === voice?.model) -
+                    Number(a.model === voice?.model),
+                )
+                .map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.name} · {v.model.name}
+                  </option>
+                ))}
+            </select>
+          </label>
+          {settings.dialogue && (
+            <button
+              type="button"
+              className="text-btn"
+              onClick={() =>
+                listen(options.find((v) => v.id === settings.dialogue))
+              }
+            >
+              <Headphones />
+              Listen to dialogue voice
+            </button>
+          )}
+          <small>
+            Cast a second voice for text in double quotes. Matching voice packs
+            keep switching fast.
+          </small>
+        </div>
       )}
       <details>
         <summary>Pronunciation guide</summary>
@@ -745,7 +966,7 @@ export default function Studio({ film }) {
                   <small>
                     {film
                       ? "MP4 or WebM · Up to 5 min / 400 MB"
-                      : "EPUB, text PDF, DOCX, TXT or MD · Up to 80 MB"}
+                      : "EPUB, PDF, DOCX, TXT or MD · Up to 80 MB"}
                   </small>
                 </button>
               ) : (
@@ -771,11 +992,28 @@ export default function Studio({ film }) {
                   </div>
                 </>
               )}
+              {!film && /\.pdf$/i.test(file?.name || "") && (
+                <div className="media-insight">
+                  <label className="media-check">
+                    <input
+                      type="checkbox"
+                      checked={settings.scan}
+                      disabled={busyNow}
+                      onChange={(e) => update({ scan: e.target.checked })}
+                    />
+                    Read scanned English pages
+                  </label>
+                  <small>
+                    Only pages without selectable words use text recognition. We
+                    pause for review if any pages are blank or unclear.
+                  </small>
+                </div>
+              )}
               <small>
                 <Shield />{" "}
                 {film
                   ? "Original footage stays in this browser."
-                  : "Text extraction and narration run locally. Use a DRM-free book with selectable text."}{" "}
+                  : "Text extraction and narration run locally. Use a DRM-free book."}{" "}
                 One project per tool on this device.
               </small>
             </section>
@@ -812,10 +1050,24 @@ export default function Studio({ film }) {
                         />
                       </label>
                       <small>
-                        Two frames per scene and your instructions go directly
-                        to Google. Your key stays out of project storage.
-                        Provider charges may apply.
+                        One or two frames per scene and your instructions go
+                        directly to Google. Your key stays out of project
+                        storage. Provider charges may apply.
                       </small>
+                      <label>
+                        Writing model
+                        <select
+                          value={settings.tier}
+                          onChange={(e) => update({ tier: e.target.value })}
+                        >
+                          <option value="flash">
+                            Gemini Flash · Storytelling
+                          </option>
+                          <option value="lite">
+                            Gemini Flash Lite · Economy
+                          </option>
+                        </select>
+                      </label>
                       <label>
                         Style
                         <select
@@ -926,21 +1178,56 @@ export default function Studio({ film }) {
               Clear & start over
             </button>
           </div>
-          {doc.note && <p className="media-error">{doc.note}</p>}
+          {doc.note && (
+            <p className={doc.needsReview ? "media-error" : "media-insight"}>
+              {doc.note}
+            </p>
+          )}
           <section className="media-meter">
             <div className="media-between">
               <b>
-                {completed} of {active.length} {film ? "scenes" : "chapters"}{" "}
+                {completed} of {active.length}{" "}
+                {film
+                  ? active.length === 1
+                    ? "scene"
+                    : "scenes"
+                  : active.length === 1
+                    ? "chapter"
+                    : "chapters"}{" "}
                 ready
               </b>
               <span>
                 {totalWords.toLocaleString()} words ·{" "}
                 {film
                   ? duration(doc.seconds)
-                  : "≈ " + duration(totalWords / 2.45 / settings.speed)}
+                  : all
+                    ? duration(
+                        active.reduce((sum, item) => sum + elapsed(item), 0),
+                      )
+                    : "≈ " + duration(totalWords / 2.45 / settings.speed)}
               </span>
             </div>
             <progress value={completed} max={active.length || 1} />
+            {doc.analysis && (
+              <small>
+                {doc.analysis.model} · {doc.analysis.images}{" "}
+                {doc.analysis.images === 1 ? "frame" : "frames"} analysed
+                {doc.analysis.reused
+                  ? " · " +
+                    doc.analysis.reused +
+                    (doc.analysis.reused === 1
+                      ? " repeated shot reused"
+                      : " repeated shots reused")
+                  : ""}
+              </small>
+            )}
+            {reuse && !busy && (
+              <small role="status">
+                Last render · {reuse.created} new{" "}
+                {reuse.created === 1 ? "take" : "takes"} · {reuse.hits} reused
+                on this device
+              </small>
+            )}
             {feedback}
           </section>
           <div className="media-grid">
@@ -967,7 +1254,9 @@ export default function Studio({ film }) {
                   )}
                   <small>
                     {movie
-                      ? "Narrated export · " + movie.ext.toUpperCase()
+                      ? "Narrated export · " +
+                        movie.ext.toUpperCase() +
+                        (movie.copied ? " · Original picture preserved" : "")
                       : mixPreview
                         ? "Mix ready · Press play to hear the narration with the video."
                         : "Source video · Select a scene to jump to it."}
@@ -986,10 +1275,10 @@ export default function Studio({ film }) {
                   </small>
                   <b>{row.title}</b>
                   <small>
-                    {words(row.text)} words ·{" "}
+                    {counts.get(row.id)} words ·{" "}
                     {elapsed(row)
                       ? duration(elapsed(row))
-                      : "≈ " + duration(words(row.text) / 2.45)}
+                      : "≈ " + duration(counts.get(row.id) / 2.45)}
                   </small>
                 </div>
               )}
@@ -1022,6 +1311,8 @@ export default function Studio({ film }) {
                   autoplay={auto}
                   bookmark={mark}
                   locationKey={locationKey}
+                  options={options}
+                  film={film}
                   next={() => {
                     const n = doc.rows.findIndex(
                       (r, i) => i > index && !r.muted && done(r),
@@ -1030,11 +1321,26 @@ export default function Studio({ film }) {
                   }}
                 />
               )}
+              {film && (
+                <Timeline
+                  row={row}
+                  seconds={elapsed(row)}
+                  levels={doc.levels}
+                  quiet={settings.timing === "quiet"}
+                  busy={busyNow}
+                  edit={edit}
+                  map={mapQuiet}
+                  seek={(time) => {
+                    player.current.pause();
+                    player.current.currentTime = time;
+                  }}
+                />
+              )}
               <fieldset className="media-stack" disabled={busyNow}>
                 {film ? (
                   <small>
                     {duration(row.from)} – {duration(row.to)} · Target{" "}
-                    {wordBudget(row)} words · {words(row.text)} written
+                    {wordBudget(row)} words · {counts.get(row.id)} written
                   </small>
                 ) : (
                   <label>
@@ -1147,7 +1453,7 @@ export default function Studio({ film }) {
                               ? duration(elapsed(r))
                               : take(r)
                                 ? "Partially narrated"
-                                : words(r.text) + " words"}
+                                : counts.get(r.id) + " words"}
                         </small>
                       </span>
                       {done(r) && !r.muted ? <Tick /> : <Next />}
@@ -1174,8 +1480,8 @@ export default function Studio({ film }) {
                     : "Generate narration"}
               </button>
               <small>
-                Keep this tab open while generating. Use Stop to pause. Changes
-                to voice or pace require a new take.
+                Stop to pause and resume on this device. Unchanged passages
+                reuse their saved audio.
               </small>
               <hr />
               <h2>Export</h2>
@@ -1192,9 +1498,9 @@ export default function Studio({ film }) {
                     />
                   </label>
                   <small>
-                    The original track softens during speech. Video keeps its
-                    aspect ratio, up to 1080p. Output is MP4 or WebM depending
-                    on your browser.
+                    The original track softens during speech. For faster export,
+                    turn off burn-in to keep compatible video frames intact.
+                    Re-encoded video is limited to 1080p.
                   </small>
                   <label className="media-check">
                     <input
@@ -1211,6 +1517,21 @@ export default function Studio({ film }) {
                 <small>
                   Render all included sections to unlock the full export.
                 </small>
+              )}
+              {!film && (
+                <button
+                  className="text-btn"
+                  onClick={() =>
+                    saveFile(
+                      new Blob([active.map((r) => r.text).join("\n\n")], {
+                        type: "text/plain",
+                      }),
+                      fileName(doc.title, "txt"),
+                    )
+                  }
+                >
+                  Save reading text <Down />
+                </button>
               )}
               {film && (
                 <button

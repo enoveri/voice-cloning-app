@@ -528,3 +528,113 @@
 .media-list button:disabled {
   cursor: wait;
 }
+.media-insight,
+.timeline,
+.media-readalong {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--tint);
+  color: var(--tone);
+}
+.media-insight small,
+.timeline small {
+  color: var(--tone);
+}
+.time-bed {
+  background: #291b16;
+  padding: 10px 0 8px;
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  color: #fff6ee;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.76rem;
+}
+.time-bed .media-between {
+  padding: 8px 10px 0;
+}
+.time-bars {
+  height: 44px;
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+.time-bars i {
+  flex: 1;
+  background: #f7ba97;
+  border-radius: 8px;
+}
+.time-bed button {
+  position: relative;
+  display: block;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--hi);
+  margin-top: 6px;
+  cursor: pointer;
+}
+.media-readalong summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.media-readalong button {
+  display: block;
+  text-align: left;
+  color: var(--tone);
+  border-radius: 10px;
+  padding: 10px;
+  width: 100%;
+  line-height: 1.55;
+  font-size: 0.98rem;
+}
+.media-readalong button[aria-current] {
+  background: white;
+  box-shadow: 0 2px 7px #173e3511;
+}
+.media-readalong small {
+  display: block;
+  color: var(--tone);
+  font-weight: 650;
+}
+.media-readalong .pages {
+  display: grid;
+  gap: 4px;
+}
+.media .media-insight select {
+  background: #ffffffc9;
+}
+.media .media-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.media .media-actions .btn {
+  padding-inline: 10px;
+  min-height: 44px;
+  overflow-wrap: normal;
+}
+.media.film .media-actions .btn:first-child {
+  grid-column: 1/-1;
+}
+.media-pack {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.media-pack button {
+  border-radius: 20px;
+  padding: 8px 13px;
+  min-height: 38px;
+  font-weight: 550;
+  font-size: 0.85rem;
+  border: 1px solid var(--line);
+  color: var(--tone);
+}
+.media-pack button[aria-pressed="true"] {
+  background: var(--deep-tone);
+  color: white;
+  border-color: var(--deep-tone);
+}

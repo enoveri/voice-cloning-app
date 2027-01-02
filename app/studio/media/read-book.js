@@ -80,7 +80,8 @@ async function archive(file, docx) {
   }
   return lines.join("\n");
 }
-async function pdf(file, tell, signal) {
+async function pdf(file, tell, signal, scan) {
+  let reader;
   const api = await import("pdfjs-dist/legacy/build/pdf.mjs");
   api.GlobalWorkerOptions.workerSrc = "/pocket/pdf.worker.min.mjs";
   const task = api.getDocument({
@@ -94,7 +95,9 @@ async function pdf(file, tell, signal) {
     if (doc.numPages > 1600)
       throw Error("Split PDFs over 1,600 pages into volumes.");
     const pages = [];
-    let missing = 0;
+    let missing = 0,
+      scans = 0;
+    const unsure = [];
     for (let i = 1; i <= doc.numPages; i++) {
       signal.throwIfAborted();
       tell("Reading page " + i + " / " + doc.numPages);
@@ -127,6 +130,13 @@ async function pdf(file, tell, signal) {
         last = item;
       }
       if (line.trim()) lines.push(line.trim());
+      if (scan && !lines.some((line) => /\p{L}/u.test(line))) {
+        reader ||= (await import("./scan")).scanner(signal, tell);
+        const result = await reader.recognise(p, i);
+        scans++;
+        if (result.confidence < 75) unsure.push(i);
+        lines = result.lines;
+      }
       if (!lines.length) missing++;
       pages.push(lines);
       p.cleanup();
@@ -153,27 +163,49 @@ async function pdf(file, tell, signal) {
       .replace(/(\p{L})-\n(?=\p{Ll})/gu, "$1");
     if (!text.trim())
       throw Error(
-        "This PDF has no readable text. Run text recognition (OCR) first or choose an EPUB.",
+        scan
+          ? "No readable text found. Try a clearer English scan or an EPUB."
+          : "No selectable text found. Enable English scan recognition or choose an EPUB.",
       );
     return {
       text,
-      note: missing
-        ? missing +
-          " pages contained no selectable text. Check the chapters before rendering."
-        : "",
+      note: [
+        scans
+          ? "English text recognition ran on " +
+            scans +
+            (scans === 1 ? " page. " : " pages. ") +
+            "Check names and punctuation."
+          : "",
+        unsure.length
+          ? "Low confidence on pages " +
+            unsure.slice(0, 15).join(", ") +
+            (unsure.length > 15 ? " and others." : ".")
+          : "",
+        missing
+          ? missing +
+            (missing === 1 ? " page" : " pages") +
+            " had no readable text."
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" "),
+      needsReview: Boolean(unsure.length || missing),
     };
   } finally {
+    await reader?.stop();
     await task.destroy();
   }
 }
-export async function readBook(file, tell, signal) {
+export async function readBook(file, tell, signal, scan = true) {
   const ext = file.name.split(".").pop().toLowerCase();
   if (!["pdf", "epub", "docx", "txt", "md"].includes(ext))
     throw Error("Choose PDF, EPUB, DOCX, TXT or Markdown.");
   if (file.size > 80000000) throw Error("Choose a book under 80 MB.");
   let text,
+    needsReview = false,
     note = "";
-  if (ext === "pdf") ({ text, note } = await pdf(file, tell, signal));
+  if (ext === "pdf")
+    ({ text, note, needsReview } = await pdf(file, tell, signal, scan));
   else if (ext === "epub" || ext === "docx")
     text = await archive(file, ext === "docx");
   else text = await file.text();
@@ -184,6 +216,7 @@ export async function readBook(file, tell, signal) {
   return {
     title,
     note,
+    needsReview,
     rows: sections(text, title).map((r) => ({
       ...r,
       text:

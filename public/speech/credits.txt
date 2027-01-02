@@ -51,3 +51,7 @@ Video scene descriptions use the quantized ViT-GPT2 image captioning model.
 https://huggingface.co/Xenova/vit-gpt2-image-captioning
 https://huggingface.co/nlpconnect/vit-gpt2-image-captioning
 PDF document text extraction uses Mozilla PDF.js (Apache 2.0).
+Scanned pages use Tesseract.js, Tesseract OCR and English trained data (Apache 2.0).
+https://github.com/naptha/tesseract.js
+https://github.com/tesseract-ocr/tessdata
+/pocket/ocr-license.txt

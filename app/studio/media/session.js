@@ -4,7 +4,7 @@ import { pocketGenerate } from "@/lib/engines/pocket";
 import { voiceSample } from "@/lib/cloud";
 import { join, toMp3 } from "@/lib/audio";
 import { split } from "@/lib/split";
-import { passages } from "@/lib/story.mjs";
+
 import { saveFile, fileName } from "@/lib/save";
 export const presets = narrators
   .filter((m) => !m.remote)
@@ -26,40 +26,6 @@ export function instruments(voices) {
       .map((v) => ({ id: v.id, owner: v, name: v.name, lang: "en", mb: 175 })),
   ];
 }
-export function plan(row, settings) {
-  let text = row.text.trim();
-  for (const line of settings.dictionary.split("\n")) {
-    const [find, as] = line.split("=").map((s) => s.trim());
-    if (!find || !as) continue;
-    text = text.replaceAll(find, () => as);
-    if (text.length > 1800000 || text.length > row.text.length * 4 + 100)
-      throw Error("Shorten your pronunciation substitutions.");
-  }
-  const id = row.voice || settings.voice;
-  return {
-    signature: JSON.stringify([
-      row.text,
-      id,
-      settings.speed,
-      settings.dictionary,
-    ]),
-    id,
-    parts: settings.film ? [text] : passages(text),
-  };
-}
-export function usable(row, settings, cache) {
-  const entry = cache[row.id];
-  return entry &&
-    entry.signature ===
-      JSON.stringify([
-        row.text,
-        row.voice || settings.voice,
-        settings.speed,
-        settings.dictionary,
-      ])
-    ? entry
-    : null;
-}
 export function mp3(take) {
   return new Blob(
     take.parts.map((p) => p.blob),
@@ -67,10 +33,13 @@ export function mp3(take) {
   );
 }
 export function reader(options, signal) {
-  let runtime, sample, id;
+  let sample, id;
+  const runtimes = new Map();
+  const limit = (navigator.deviceMemory || 4) >= 6 ? 2 : 1;
   return {
     stop() {
-      runtime?.terminate();
+      for (const worker of runtimes.values()) worker.terminate();
+      runtimes.clear();
     },
     async run(text, voice, speed, progress) {
       signal.throwIfAborted();
@@ -101,7 +70,19 @@ export function reader(options, signal) {
           lines.map((p) => p.pause),
         );
       } else {
-        runtime ||= new Worker("/speech/worker.mjs", { type: "module" });
+        const key = v.model.id;
+        if (!runtimes.has(key)) {
+          if (runtimes.size >= limit) {
+            const oldest = runtimes.keys().next().value;
+            runtimes.get(oldest).terminate();
+            runtimes.delete(oldest);
+          }
+          runtimes.set(
+            key,
+            new Worker("/speech/worker.mjs", { type: "module" }),
+          );
+        }
+        const runtime = runtimes.get(key);
         audio = await narrate({
           ...v,
           text,
@@ -113,7 +94,8 @@ export function reader(options, signal) {
       }
       signal.throwIfAborted();
       const blob = await toMp3(audio.samples, audio.rate);
-      return { blob, seconds: audio.seconds };
+      // Include encoder padding in passage seek positions (128 kbit/s CBR).
+      return { blob, seconds: blob.size / 16000 };
     },
   };
 }
