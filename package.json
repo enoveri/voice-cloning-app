@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "prebuild": "node scripts/copy-pocket.mjs",
+    "prebuild": "node scripts/copy-pocket.mjs && node scripts/verify-studio.mjs",
     "predev": "node scripts/copy-pocket.mjs"
   },
   "dependencies": {

@@ -3,6 +3,7 @@ import {
   frameDetail,
   keyframes,
   cloudWriter,
+  dialogueRows,
 } from "@/lib/director.mjs";
 import { breaks, cleanCaption, repeated } from "@/lib/story.mjs";
 function event(el, name, signal, action) {
@@ -174,6 +175,29 @@ export async function analyse(
         await event(video, "seeked", signal, () => (video.currentTime = t));
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
     };
+    if (cloud === "groq") {
+      const { transcribe } = await import("./shared");
+      const { model, segments } = await transcribe(file, seconds, signal, tell);
+      const rows = dialogueRows(segments, seconds);
+      const scale = Math.min(1, 384 / Math.max(width, height));
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      for (const r of rows) {
+        await seek(r.from + Math.min(0.4, (r.to - r.from) / 2));
+        r.id = crypto.randomUUID();
+        r.image = canvas.toDataURL("image/jpeg", 0.7);
+      }
+      return {
+        title: file.name.replace(/\.[^.]+$/, ""),
+        seconds,
+        width,
+        height,
+        rows,
+        analysis: { model, transcript: true },
+        needsReview: true,
+        note: "Check the transcript and narrator language before generating the new voice.",
+      };
+    }
     const samples = [];
     let prev;
     canvas.width = 32;
@@ -200,15 +224,16 @@ export async function analyse(
       canvas.width = Math.round(width * scale);
       canvas.height = Math.round(height * scale);
       const frames = keyframes(row, samples);
-      const main = cloud
-        ? frames[0]
-        : frames.reduce((a, b) => (a.detail > b.detail ? a : b));
+      const main =
+        cloud === "cloud"
+          ? frames[0]
+          : frames.reduce((a, b) => (a.detail > b.detail ? a : b));
       await seek(main.time);
       row.id = crypto.randomUUID();
       row.image = canvas.toDataURL("image/jpeg", 0.78);
       if (cloud) {
         row.stills = [row.image];
-        if (frames.length > 1) {
+        if (cloud === "cloud" && frames.length > 1) {
           await seek(frames[1].time);
           row.stills.push(canvas.toDataURL("image/jpeg", 0.78));
         }
@@ -249,16 +274,12 @@ export async function analyse(
     }
     if (cloud) {
       tell("Writing timed narration");
-      const result = await direct(
-        rows,
-        key,
-        style,
-        context,
-        lang,
-        signal,
-        tier,
-        tell,
-      );
+      const result =
+        cloud !== "cloud"
+          ? await (
+              await import("./shared")
+            ).writeScenes(rows, cloud, style, context, lang, signal, tell)
+          : await direct(rows, key, style, context, lang, signal, tier, tell);
       const text = result.lines;
       model = result.model;
       rows.forEach((r, i) => {

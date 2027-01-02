@@ -218,6 +218,18 @@ export default function Studio({ film }) {
     [movie, finish] = useState(null),
     [drag, hover] = useState(false),
     [search, query] = useState("");
+  const [access, setAccess] = useState({});
+  useEffect(() => {
+    if (!film) return;
+    const ctrl = new AbortController();
+    fetch("/api/studio", { signal: ctrl.signal, cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((result) => {
+        if (!ctrl.signal.aborted) setAccess(result);
+      })
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, [film]);
   const [installed, packs] = useState(new Set());
   useEffect(() => {
     let current = true;
@@ -1024,9 +1036,11 @@ export default function Studio({ film }) {
                   <label>
                     Script writer
                     <select
-                      value={cloud ? "cloud" : "local"}
+                      value={cloud || "local"}
                       onChange={(e) => {
-                        mode(e.target.value === "cloud");
+                        mode(
+                          e.target.value === "local" ? false : e.target.value,
+                        );
                         agree(false);
                         credential("");
                       }}
@@ -1034,40 +1048,83 @@ export default function Studio({ film }) {
                       <option value="local">
                         On device · Visual description
                       </option>
-                      <option value="cloud">Gemini · Directed script</option>
+                      {access.gemini && access.gemini !== "region-limited" && (
+                        <option value="gemini">
+                          Gemini · Free visual script
+                        </option>
+                      )}
+                      {access.openrouter && (
+                        <option value="openrouter">
+                          OpenRouter · Free visual script
+                        </option>
+                      )}
+                      {access.groq && (
+                        <option value="groq">
+                          Groq Whisper · Revoice dialogue
+                        </option>
+                      )}
+                      <option value="cloud">Gemini · Use my own key</option>
                     </select>
                   </label>
-                  {cloud ? (
-                    <>
-                      <label>
-                        Gemini API key
-                        <input
-                          type="password"
-                          autoComplete="off"
-                          value={key}
-                          onChange={(e) => credential(e.target.value)}
-                          placeholder="Used only for this run"
-                        />
-                      </label>
+                  {cloud && cloud !== "cloud" && (
+                    <div className="media-insight">
+                      <b>
+                        {cloud === "groq"
+                          ? "Revoice the original speech"
+                          : cloud === "gemini"
+                            ? "Google Gemini"
+                            : "OpenRouter Free"}
+                      </b>
                       <small>
-                        One or two frames per scene and your instructions go
-                        directly to Google. Your key stays out of project
-                        storage. Provider charges may apply.
+                        {cloud === "groq"
+                          ? "We send mono audio only to Groq through Vetella. Review the transcript, then pick a matching narrator. No translation."
+                          : cloud === "gemini"
+                            ? "We send a reduced frame per scene and your directions through Vetella to Google. Google may review and use them to improve its models. For adult professional use only."
+                            : "We send a reduced frame per scene and your directions through Vetella to OpenRouter and its selected free model provider. Their data policies vary."}
                       </small>
-                      <label>
-                        Writing model
-                        <select
-                          value={settings.tier}
-                          onChange={(e) => update({ tier: e.target.value })}
-                        >
-                          <option value="flash">
-                            Gemini Flash · Storytelling
-                          </option>
-                          <option value="lite">
-                            Gemini Flash Lite · Economy
-                          </option>
-                        </select>
-                      </label>
+                      <small>
+                        Use only material cleared for sharing. No personal,
+                        confidential or sensitive content. Up to 12 requests per
+                        account per provider each UTC day. Longer clips use
+                        multiple requests. Free capacity varies.
+                      </small>
+                    </div>
+                  )}
+                  {cloud === "groq" ? null : cloud ? (
+                    <>
+                      {cloud === "cloud" && (
+                        <>
+                          <label>
+                            Gemini API key
+                            <input
+                              type="password"
+                              autoComplete="off"
+                              value={key}
+                              onChange={(e) => credential(e.target.value)}
+                              placeholder="Used only for this run"
+                            />
+                          </label>
+                          <small>
+                            One or two frames per scene and your instructions go
+                            directly to Google. Your key stays out of project
+                            storage. Provider charges may apply.
+                          </small>
+                          <label>
+                            Writing model
+                            <select
+                              value={settings.tier}
+                              onChange={(e) => update({ tier: e.target.value })}
+                            >
+                              <option value="flash">
+                                Gemini Flash · Storytelling
+                              </option>
+                              <option value="lite">
+                                Gemini Flash Lite · Economy
+                              </option>
+                            </select>
+                          </label>
+                        </>
+                      )}
                       <label>
                         Style
                         <select
@@ -1118,19 +1175,21 @@ export default function Studio({ film }) {
               {voicePanel}
               {film && !cloud && voice?.lang === "lg" && (
                 <p>
-                  Use an English voice for local descriptions or switch to
-                  Gemini for a Luganda script.
+                  Use an English voice for local descriptions or switch to a
+                  visual cloud writer for a Luganda script.
                 </p>
               )}
-              <label className="media-check">
-                <input
-                  type="checkbox"
-                  checked={review}
-                  disabled={busyNow}
-                  onChange={(e) => hold(e.target.checked)}
-                />
-                Review {film ? "script" : "chapters"} before generating speech
-              </label>
+              {cloud !== "groq" && (
+                <label className="media-check">
+                  <input
+                    type="checkbox"
+                    checked={review}
+                    disabled={busyNow}
+                    onChange={(e) => hold(e.target.checked)}
+                  />
+                  Review {film ? "script" : "chapters"} before generating speech
+                </label>
+              )}
               <label className="media-check">
                 <input
                   type="checkbox"
@@ -1139,7 +1198,16 @@ export default function Studio({ film }) {
                   onChange={(e) => agree(e.target.checked)}
                 />
                 I have permission to narrate this {film ? "video" : "book"}
-                {film && cloud ? " and share selected frames with Google" : ""}.
+                {film && cloud
+                  ? cloud === "groq"
+                    ? " and share its audio with Groq with the speakers’ permission"
+                    : cloud === "openrouter"
+                      ? " and share public frames and directions with OpenRouter and its provider"
+                      : cloud === "gemini"
+                        ? " and share public frames and directions with Google. I’m 18 or older and using this for professional work"
+                        : " and share selected frames with Google"
+                  : ""}
+                .
               </label>
               <button
                 className="btn lime"
@@ -1148,17 +1216,22 @@ export default function Studio({ film }) {
                   !rights ||
                   !voice ||
                   busyNow ||
-                  (film && (cloud ? !key.trim() : voice.lang === "lg"))
+                  (film &&
+                    (cloud === "cloud"
+                      ? !key.trim()
+                      : !cloud && voice.lang === "lg"))
                 }
                 onClick={start}
               >
-                {review
-                  ? film
-                    ? "Write scene script"
-                    : "Import chapters"
-                  : film
-                    ? "Generate voiceover"
-                    : "Narrate book"}
+                {cloud === "groq"
+                  ? "Transcribe dialogue"
+                  : review
+                    ? film
+                      ? "Write scene script"
+                      : "Import chapters"
+                    : film
+                      ? "Generate voiceover"
+                      : "Narrate book"}
                 <Arrow />
               </button>
               {feedback}
@@ -1208,7 +1281,13 @@ export default function Studio({ film }) {
               </span>
             </div>
             <progress value={completed} max={active.length || 1} />
-            {doc.analysis && (
+            {doc.analysis?.transcript && (
+              <small>
+                Original dialogue · {doc.analysis.model} · {doc.rows.length}{" "}
+                timed lines
+              </small>
+            )}
+            {doc.analysis && !doc.analysis.transcript && (
               <small>
                 {doc.analysis.model} · {doc.analysis.images}{" "}
                 {doc.analysis.images === 1 ? "frame" : "frames"} analysed
